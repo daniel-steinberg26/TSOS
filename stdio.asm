@@ -109,3 +109,39 @@ Print32:
 
     popa                    ; restore registers
     ret
+
+
+; Move cursor location on screen
+; bl contains x coordinate, bh contains y coordinate 
+
+MoveCursor:
+
+    pusha                   ; save registers
+
+    xor eax, eax
+
+    ; get current position
+
+    mov al, COLS
+    mul bh                  ; ax = y * COLS(25)
+    xor bh, bh
+    add ax, bx              ; ax += x
+    mov bx, ax
+
+
+    mov al, 0x0F            ; low byte
+    mov dx, 0x03D4
+    out dx, al
+    mov dx, 0x03D5
+    mov al, bl
+    out dx, al          ; write new low byte of cursor location
+
+    mov al, 0x0E            ; high byte
+    mov dx, 0x03D4
+    out dx, al
+    mov dx, 0x03D5
+    mov al, bh
+    out dx, al          ; write new low byte of cursor location
+
+    popa                    ; restore registers
+    ret
