@@ -63,8 +63,33 @@ LoadStage2:
 		call print
 		jmp $ 
 
+
+main:
+
+	mov [bsDriveNumber], dl						; save boot device number stored in dl by BIOS
+
+	; set stack
+	mov sp, 0x9000
+
+	;print loading msg
+	mov si, LoadingMSG
+	call Print
+
+
+	; Location to read to
+	mov ax, 0
+	mov es, ax
+	mov bx, 0x7E00
+
+	call LoadStage2
+
+	jmp 0x7E00
  
- 
-times 510 - ($-$$) db 0				; We have to be 512 bytes. Clear the rest of the bytes with 0
- 
-dw 0xAA55							; Boot Signiture
+
+LoadingMSG db "Loading TSOS...", 0x0A , 0x00
+FailureMSG db "Faild reading sector", 0x0A , 0x00
+
+
+times 510 - ($-$$) db 0							; We have to be 512 bytes. Clear the rest of the bytes with 0
+
+dw 0xAA55										; Boot Signiture
