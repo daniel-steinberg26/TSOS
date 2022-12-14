@@ -12,7 +12,11 @@ makeImg: boot0.bin boot1.bin
 		dd if=boot1.bin of=tsos.img bs=512 seek=1 conv=notrunc
 
 boot0.bin : boot0.asm
+<<<<<<< Makefile
 		nasm -f bin boot0.asm -o boot0.bin
 		
 boot1.bin : boot1.asm
 		nasm -f bin boot1.asm -o boot1.bin
+=======
+		nasm -f bin boot0.asm -o boot0.bin
+>>>>>>> Makefile
