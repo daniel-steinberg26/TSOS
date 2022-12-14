@@ -145,3 +145,34 @@ MoveCursor:
 
     popa                    ; restore registers
     ret
+
+
+; Clear screen
+
+CLS:
+
+    pusha                   ; save registers
+
+    ; clean screen
+
+    mov byte [posX], 0
+    mov byte [posY], 0
+
+    mov ecx, COLS
+    mov eax, ROWS
+    mul ecx
+    mov ecx, eax
+    mov bl, ' '
+
+    Clean:
+        call PutChar32
+        loop Clean
+
+    ; set cursor to the begining of the screen
+
+    xor bx, bx
+    call MoveCursor
+
+
+    popa                    ; restore registers
+    ret
