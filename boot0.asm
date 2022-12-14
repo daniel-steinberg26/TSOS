@@ -8,8 +8,6 @@ start:          jmp loader					; jump over OEM block
 ;	OEM Parameter block / BIOS Parameter Block
 ;*************************************************;
  
-TIMES 0Bh-$+start DB 0
- 
 bpbBytesPerSector:  	DW 512
 bpbSectorsPerCluster: 	DB 1
 bpbReservedSectors: 	DW 1
@@ -34,15 +32,18 @@ bsFileSystem: 	        DB "FAT12   "
 ;	DS=>SI: 0 terminated string
 ;***************************************
  
-Print:
-			lodsb					; load next byte from string from SI to AL
-			or			al, al		; Does AL=0?
-			jz			PrintDone	; Yep, null terminator found-bail out
-			mov			ah,	0eh	    ; Nope-Print the character
-			int			10h
-			jmp			Print		; Repeat until null terminator found
+print:
+	pusha
+	.loop:
+		lodsb					; load next byte from string from SI to AL
+		or			al, al		; Does AL=0?
+		jz			PrintDone	; Yep, null terminator found-bail out
+		mov			ah,	0eh	    ; Nope-Print the character
+		int			10h
+		jmp			.loop		; Repeat until null terminator found
 PrintDone:
-			ret					    ; we are done, so return
+	popa
+	ret					    ; we are done, so return
  
 ;*************************************************;
 ;	Bootloader Entry Point
