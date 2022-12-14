@@ -81,3 +81,31 @@ PutChar32:
     done:
         popa            ; restore registers
         ret
+
+
+; Print a string to screen
+; ebx contains the string's address
+
+Print32:
+
+    pusha                   ; save registers
+    mov edi, ebx
+
+    .loop:
+        mov bl, [edi]       ; get next char
+        cmp bl, 0           ; check for null terminator
+        je .done
+        call PutChar32
+        inc edi             ; move to next char
+        jmp .loop
+    
+    .done:
+
+    ; update cursor
+
+    mov bl, [posX]
+    mov bh, [posY]
+    call MoveCursor
+
+    popa                    ; restore registers
+    ret
