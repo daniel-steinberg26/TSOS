@@ -1,0 +1,62 @@
+[org 0x7E00]
+
+[bits 16]
+
+main:
+
+    ; Setup segments and stack
+    xor ax, ax
+    mov ds, ax
+    mov es, ax
+    mov ss, ax
+
+    ; Stack : 0x9000 - 0xFFFF
+    mov sp, 0x9c00
+
+    ; Enables the 20th address line
+
+    pusha                   ; save registers
+
+    ; use interrupt to enable A20
+    mov ax, 0x2401
+    
+    int 0x15
+
+    ; check if succeeded
+    jnc .success
+
+    ; code for failure
+    mov bx, err_msg
+    call Print16
+    jmp $
+
+    .success:
+    
+    popa                    ; restore registers
+
+
+    ;install the GDT
+    cli
+    
+	pusha
+	lgdt [DESCRIPTORS]
+	popa
+    
+
+    ; Switch to protected mode
+    mov eax, cr0
+    or eax, 1
+    mov cr0, eax
+    
+    jmp CODE_DESC:Stage3    ; far jump to fix cs
+
+
+; Files to include
+
+%include "stdio.asm"
+%include "GDT.asm"
+
+
+; variables
+
+err_msg             db 0x0A, "Failed enable A20...", 0x00
