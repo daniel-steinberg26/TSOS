@@ -60,3 +60,31 @@ main:
 ; variables
 
 err_msg             db 0x0A, "Failed enable A20...", 0x00
+
+
+[bits 32]
+
+Stage3:
+    
+    mov ax, DATA_DESC
+    mov ds, ax
+	mov ss, ax
+	mov es, ax
+	mov fs, ax
+	mov gs, ax
+
+    mov ebp, 90000h
+    mov esp, ebp
+
+    ; Clear screen and print success
+
+    call CLS
+    mov ebx, welcome_msg
+    call Print32
+    
+    jmp $
+
+
+; variables
+
+welcome_msg         db 0x0A, "Welcome to the world of TSOS :)", 0x00
