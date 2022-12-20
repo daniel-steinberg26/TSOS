@@ -1,11 +1,3 @@
-LOAD_GDT:
-	cli
-	pusha
-	lgdt [DESCRIPTORS]
-	sti
-	popa
-	ret
-
 GDT_START:
 	null_descriptor:
 	    dd 0
@@ -23,7 +15,7 @@ GDT_START:
 	    dw 0xFFFF
 	    dw 0
 	    db 0
-	    db 10011010b
+	    db 10010010b
 	    db 11001111b
 	    db 0
 GDT_END:
@@ -33,6 +25,6 @@ DESCRIPTORS:
 	dd GDT_START					; base gdt address
 
 
-%define NULL_DESC 0
-%define CODE_DESC 0x8
-%define DATA_DESC 0x10
+NULL_DESC equ 0
+CODE_DESC equ 0x8
+DATA_DESC equ 0x10
