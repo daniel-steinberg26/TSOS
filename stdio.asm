@@ -1,3 +1,5 @@
+[bits 16]
+
 ; Print a string to screen
 ; si contains the string's address
 
@@ -17,12 +19,14 @@ Print16:
         ret
 
 
+[bits 32]
+
 ; constants
 
 %define VIDMEM          0xB8000
 %define COLS            80
 %define ROWS            25
-%define CHAR_ATTRIB     14
+%define CHAR_ATTRIB     15
 
 ; VGA coordinates
 
@@ -40,19 +44,16 @@ PutChar32:
 
     ; get current position
 
-    xor cx, cx
-    mov eax, COLS
-    add eax, COLS           ; each charcter is 2 bytes
-    mov cl, [posY]
+    xor eax, eax
+    mov ecx, COLS
+    add ecx, COLS           ; each charcter is 2 bytes
+    mov al, byte [posY]
     mul ecx
-    push eax
+    
+    xor ecx, ecx
+    mov cl, byte [posX]
+    add cl, byte [posX]     ; each charcter is 2 bytes
 
-    mov ecx, ROWS
-    add ecx, ROWS           ; each charcter is 2 bytes
-    mov eax, [posX]
-    mul ecx
-
-    pop ecx
     add eax, ecx
 
     add edi, eax            ; get current memory location
@@ -71,13 +72,12 @@ PutChar32:
 
     inc byte [posX]
     cmp byte [posX], COLS
-    je NewLine
-    jmp done
+    jne done
 
     NewLine:
         mov byte [posX], 0
         inc byte [posY]
-
+        
     done:
         popa            ; restore registers
         ret
@@ -103,8 +103,8 @@ Print32:
 
     ; update cursor
 
-    mov bl, [posX]
-    mov bh, [posY]
+    mov bl, byte [posX]
+    mov bh, byte [posY]
     call MoveCursor
 
     popa                    ; restore registers
@@ -143,6 +143,9 @@ MoveCursor:
     mov al, bh
     out dx, al          ; write new low byte of cursor location
 
+    mov [posX], bl
+    mov [posY], bh
+
     popa                    ; restore registers
     ret
 
@@ -163,7 +166,8 @@ CLS:
     mul ecx
     mov ecx, eax
     mov bl, ' '
-
+    xor bh, bh
+    
     Clean:
         call PutChar32
         loop Clean
