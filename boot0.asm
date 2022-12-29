@@ -7,11 +7,8 @@ start:	jmp main
 nop
 
 
-;***************************************
-;	Prints a string
-;	DS=>SI: 0 terminated string
-;***************************************
- 
+; Prints a string
+; ds=>si: 0 terminated string
 print:
 	pusha
 	.loop:
@@ -23,8 +20,10 @@ print:
 		jmp			.loop		; Repeat until null terminator found
 PrintDone:
 	popa
-	ret					    ; we are done, so return
- 
+	ret					    	; we are done, so return
+
+
+; loads the next part of the bootloader
 LoadStage2:
 
 	mov ah, 0x02
@@ -34,8 +33,8 @@ LoadStage2:
 	mov dh, 0x00
 	mov dl, [bsDriveNumber]
 	int 0x13
-	jc .fail    								; error
-	ret											; success
+	jc .fail    				; error
+	ret							; success
 
 	.fail:
 	
@@ -46,7 +45,7 @@ LoadStage2:
 
 main:
 
-	mov [bsDriveNumber], dl						; save boot device number stored in dl by BIOS
+	mov [bsDriveNumber], dl		; save boot device number stored in dl by BIOS
 
 	; set stack
 	mov sp, 0x9000
@@ -71,6 +70,6 @@ LoadingMSG db "Loading TSOS...", 0x0A , 0x00
 FailureMSG db "Faild reading sector", 0x0A , 0x00
 
 
-times 510 - ($-$$) db 0							; We have to be 512 bytes. Clear the rest of the bytes with 0
+times 510 - ($-$$) db 0			; We have to be 512 bytes. Clear the rest of the bytes with 0
 
-dw 0xAA55										; Boot Signiture
+dw 0xAA55						; Boot Signiture
