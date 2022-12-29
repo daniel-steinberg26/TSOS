@@ -1,32 +1,10 @@
 bits	16							; We are still in 16 bit Real Mode
  
 org		0x7c00						; We are loaded by BIOS at 0x7C00
- 
+
 start:          jmp loader					; jump over OEM block
- 
-;*************************************************;
-;	OEM Parameter block / BIOS Parameter Block
-;*************************************************;
- 
-bpbBytesPerSector:  	DW 512
-bpbSectorsPerCluster: 	DB 1
-bpbReservedSectors: 	DW 1
-bpbNumberOfFATs: 	DB 2
-bpbRootEntries: 	DW 224
-bpbTotalSectors: 	DW 2880
-bpbMedia: 	        DB 0xF0
-bpbSectorsPerFAT: 	DW 9
-bpbSectorsPerTrack: 	DW 18
-bpbHeadsPerCylinder: 	DW 2
-bpbHiddenSectors:       DD 0
-bpbTotalSectorsBig:     DD 0
-bsDriveNumber: 	        DB 0
-bsUnused: 	        DB 0
-bsExtBootSignature: 	DB 0x29
-bsSerialNumber:	        DD 0xa0a1a2a3
-bsVolumeLabel: 	        DB "MOS FLOPPY "
-bsFileSystem: 	        DB "FAT12   "
- 
+
+
 ;***************************************
 ;	Prints a string
 ;	DS=>SI: 0 terminated string
@@ -86,6 +64,7 @@ main:
 	jmp 0x7E00
  
 
+bsDriveNumber db 0
 LoadingMSG db "Loading TSOS...", 0x0A , 0x00
 FailureMSG db "Faild reading sector", 0x0A , 0x00
 
