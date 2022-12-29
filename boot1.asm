@@ -27,7 +27,7 @@ main:
 
     ; code for failure
     mov bx, err_msg
-    call Print16
+    call print16
     jmp $
 
     .success:
@@ -48,7 +48,7 @@ main:
     or eax, 1
     mov cr0, eax
     
-    jmp CODE_DESC:Stage3    ; far jump to fix cs
+    jmp CODE_DESC:stage3    ; far jump to fix cs
 
 
 ; Files to include
@@ -65,7 +65,7 @@ err_msg             db 0x0A, "Failed enable A20", 0x00
 
 [bits 32]
 
-Stage3:
+stage3:
     
     mov ax, DATA_DESC
     mov ds, ax
@@ -79,11 +79,11 @@ Stage3:
 
     ; Clear screen and print success
     
-    call CLS
+    call clear_screen
     mov ebx, welcome_msg
-    call Print32
+    call print32
     
-LoadStage3:
+load_stage3:
 
     mov ebx, 1
     mov ecx, 122h

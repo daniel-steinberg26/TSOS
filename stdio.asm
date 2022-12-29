@@ -3,7 +3,7 @@
 ; Print a string to screen
 ; si contains the string's address
 
-Print16:
+print16:
     pusha                   ; save registers
     
     .loop:
@@ -37,7 +37,7 @@ posY                    db 0
 ; Print char to screen
 ; bl contains char to print
 
-PutChar32:
+put_char32:
 
     pusha                   ; save registers
     mov edi, VIDMEM         ; get pointer to video memory
@@ -61,7 +61,7 @@ PutChar32:
     ; if new line is wanted
 
     cmp bl, 0x0A
-    je NewLine
+    je new_line
 
     ; print char
 
@@ -74,7 +74,7 @@ PutChar32:
     cmp byte [posX], COLS
     jne done
 
-    NewLine:
+    new_line:
         mov byte [posX], 0
         inc byte [posY]
         
@@ -86,7 +86,7 @@ PutChar32:
 ; Print a string to screen
 ; ebx contains the string's address
 
-Print32:
+print32:
 
     pusha                   ; save registers
     mov edi, ebx
@@ -95,7 +95,7 @@ Print32:
         mov bl, [edi]       ; get next char
         cmp bl, 0           ; check for null terminator
         je .done
-        call PutChar32
+        call put_char32
         inc edi             ; move to next char
         jmp .loop
     
@@ -105,7 +105,7 @@ Print32:
 
     mov bl, byte [posX]
     mov bh, byte [posY]
-    call MoveCursor
+    call move_cursor
 
     popa                    ; restore registers
     ret
@@ -114,7 +114,7 @@ Print32:
 ; Move cursor location on screen
 ; bl contains x coordinate, bh contains y coordinate 
 
-MoveCursor:
+move_cursor:
 
     pusha                   ; save registers
 
@@ -152,7 +152,7 @@ MoveCursor:
 
 ; Clear screen
 
-CLS:
+clear_screen:
 
     pusha                   ; save registers
 
@@ -168,14 +168,14 @@ CLS:
     mov bl, ' '
     xor bh, bh
     
-    Clean:
-        call PutChar32
-        loop Clean
+    clean:
+        call put_char32
+        loop clean
 
     ; set cursor to the begining of the screen
 
     xor bx, bx
-    call MoveCursor
+    call move_cursor
 
 
     popa                    ; restore registers
