@@ -55,11 +55,12 @@ main:
 
 %include "stdio.asm"
 %include "GDT.asm"
+%include "ata.asm"
 
 
 ; variables
 
-err_msg             db 0x0A, "Failed enable A20...", 0x00
+err_msg             db 0x0A, "Failed enable A20", 0x00
 
 
 [bits 32]
@@ -77,12 +78,22 @@ Stage3:
     mov esp, ebp
 
     ; Clear screen and print success
-
+    
     call CLS
     mov ebx, welcome_msg
     call Print32
     
+LoadStage3:
+
+    mov ebx, 1
+    mov ecx, 122h
+    mov edi, 0x100000
+    call ata_read_s
+
+    jmp 0x100000
     jmp $
+
+
 
 
 ; variables
