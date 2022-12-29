@@ -14,45 +14,45 @@ print:
 	.loop:
 		lodsb					; load next byte from string from SI to AL
 		or			al, al		; Does AL=0?
-		jz			PrintDone	; Yep, null terminator found-bail out
+		jz			.done		; Yep, null terminator found-bail out
 		mov			ah,	0eh	    ; Nope-Print the character
 		int			10h
 		jmp			.loop		; Repeat until null terminator found
-PrintDone:
-	popa
-	ret					    	; we are done, so return
+	.done
+		popa
+		ret					    ; we are done, so return
 
 
 ; loads the next part of the bootloader
-LoadStage2:
+load_stage2:
 
 	mov ah, 0x02
 	mov al, 0x01
 	mov ch, 0x00
 	mov cl, 0x02
 	mov dh, 0x00
-	mov dl, [bsDriveNumber]
+	mov dl, [DRIVE_NUMBER]
 	int 0x13
 	jc .fail    				; error
 	ret							; success
 
 	.fail:
 	
-		mov si, FailureMSG
+		mov si, failure_message
 		call print
-		jmp $ 
+		jmp $
 
 
 main:
 
-	mov [bsDriveNumber], dl		; save boot device number stored in dl by BIOS
+	mov [DRIVE_NUMBER], dl		; save boot device number stored in dl by BIOS
 
 	; set stack
 	mov sp, 0x9000
 
 	;print loading msg
-	mov si, LoadingMSG
-	call Print
+	mov si, loading_message
+	call print
 
 
 	; Location to read to
@@ -60,14 +60,14 @@ main:
 	mov es, ax
 	mov bx, 0x7E00
 
-	call LoadStage2
+	call load_stage2
 
 	jmp 0x7E00
  
 
-bsDriveNumber db 0
-LoadingMSG db "Loading TSOS...", 0x0A , 0x00
-FailureMSG db "Faild reading sector", 0x0A , 0x00
+DRIVE_NUMBER 	db 0
+loading_message db "Loading TSOS...", 0x0A , 0x00
+failure_message db "Faild reading sector", 0x0A , 0x00
 
 
 times 510 - ($-$$) db 0			; We have to be 512 bytes. Clear the rest of the bytes with 0
