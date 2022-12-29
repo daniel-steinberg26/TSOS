@@ -1,8 +1,10 @@
-bits	16							; We are still in 16 bit Real Mode
- 
-org		0x7c00						; We are loaded by BIOS at 0x7C00
+[org 0x7C00]
 
-start:          jmp loader					; jump over OEM block
+[bits 16]
+
+
+start:	jmp main
+nop
 
 
 ;***************************************
