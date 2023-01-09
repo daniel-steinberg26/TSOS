@@ -48,6 +48,13 @@ typedef struct idtr
 } idtr;
 
 
+// Returns an iterrupt desriptor
+extern idt_descriptor* i86_get_ir(uint32_t i);
 
+//installs interrupt handler into IDT
+extern int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, void* irq);
+
+// Initializes idt
+extern int i86_idt_initialize(uint16_t code_selector);
 
 #endif
