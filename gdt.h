@@ -21,4 +21,34 @@
 #define I86_GDT_DESC_GRANULARITY_4K     128
 
 
+typedef struct gdt_descriptor
+{
+    // Bits 0-15 of the segment limit
+    uint16_t limit;
+
+    // Bits 0-23 of the base address
+    uint16_t base_low;
+    uint8_t base_mid;
+
+    // Descriptor's flags
+    uint8_t flags;
+
+    // Descriptor's grandularity
+    uint8_t grand;
+
+    // Bits 24-32 of the base address
+    uint8_t base_high;
+} gdt_descriptor;
+
+
+typedef struct gdtr
+{
+    // Size of the entire gdt
+    uint16_t size;
+
+    // Base address of the gdt
+    uint32_t address;
+} gdtr;
+
+
 #endif
