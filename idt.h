@@ -12,6 +12,42 @@
 #define I86_IDT_DESC_RING_3  96
 #define I86_IDT_DESC_PRESENT 128
 
+typedef void(_cdecl* I86_IRQ_HANDLER)(void);
+
+
+typedef struct idt_descriptor
+{
+    // Interrupt / Trap Gate: Bits 0-15 of the IR
+    // Task Gate: not used
+    uint16_t base_low;
+
+    // Interrupt / Trap Gate: Segment Selector (Useually 0x10)
+    // Task Gate: TSS Selector
+    uint16_t selector;
+
+    // Bits 31-35 are not used (11-15)
+    // Bits 36-38 must be 0 for trap gates (for task gates they are not used
+    uint8_t reserved;
+
+    // IDT's flags
+    uint8_t flags;
+
+    // Interrupt / Trap Gate: Bits 16-31 of the IR
+    // Task Gate: not used
+    uint16_t base_high;
+} idt_descriptor;
+
+
+typedef struct idtr
+{
+    // Size of the idt
+    uint16_t size;
+
+    // Base address of the idt
+    uint32_t address;
+} idtr;
+
+
 
 
 #endif
