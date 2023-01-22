@@ -22,7 +22,7 @@ static void _cdecl i86_default_handler()
 }
 
 // Returns an iterrupt desriptor
-extern idt_descriptor* i86_get_ir(uint32_t i)
+idt_descriptor* i86_get_ir(uint32_t i)
 {
     if (i > MAX_INTERRUPTS)
     {
@@ -32,7 +32,7 @@ extern idt_descriptor* i86_get_ir(uint32_t i)
 }
 
 //installs interrupt handler into IDT
-int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, I86_IRQ_HANDLER irq)
+int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, uint32_t irq)
 {
     if (i > MAX_INTERRUPTS)
     {
@@ -43,9 +43,6 @@ int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, I86_IRQ_HANDLE
     {
         return 0;
     }
-
-    // Get base address of interrupt handler
-    uint32_t base = (uint32_t) & (*irq);                      // supposed to be 64 but our system is 32 bits
 
     // Set limit and base address
     _idt[i].base_low = uint16_t(base & 0xffff);             // only 2 low bytes

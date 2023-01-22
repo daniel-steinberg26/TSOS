@@ -12,8 +12,6 @@
 #define I86_IDT_DESC_RING_3  96
 #define I86_IDT_DESC_PRESENT 128
 
-typedef void(_cdecl* I86_IRQ_HANDLER)(void);
-
 
 typedef struct idt_descriptor
 {
@@ -52,7 +50,7 @@ typedef struct idtr
 extern idt_descriptor* i86_get_ir(uint32_t i);
 
 //installs interrupt handler into IDT
-extern int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, void* irq);
+extern int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, uint32_t irq);
 
 // Initializes idt
 extern int i86_idt_initialize(uint16_t code_selector);
