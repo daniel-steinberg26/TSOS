@@ -50,7 +50,7 @@ typedef struct idtr
 idt_descriptor* i86_get_ir(uint32_t i);
 
 //installs interrupt handler into IDT
-int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, uint32_t irq);
+int i86_install_ir(uint32_t i, uint8_t flags, uint16_t selector, uint32_t irq);
 
 // Initializes idt
 int i86_idt_initialize(uint16_t code_selector);
