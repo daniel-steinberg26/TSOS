@@ -10,7 +10,7 @@ static gdtr           _gdtr;
 // Installs gdtr
 static void gdt_install()
 {
-    void* addr = &_gdtr;
+    void* addr = (void*)&_gdtr;
     __asm__("lgdt (%0)\n" :: "r" (addr));
 }
 
@@ -24,17 +24,17 @@ void gdt_set_descriptor(uint32_t i, uint64_t base, uint64_t limit, uint8_t acces
     }
 
     // Reset descriptor to NULL
-    memset((void*)&_gdt[i], NULL, sizeof(gdt_descriptor));
+    memset((void*)&_gdt[i], 0, sizeof(gdt_descriptor));
 
     // Set limit and base address
-    _gdt[i].base_low = uint16_t(base & 0xffff);          // only 2 low bytes
-    _gdt[i].base_mid = uint8_t((base >> 16) & 0xff);     // only the third byte
-    _gdt[i].base_high = uint8_t((base >> 24) & 0xff);    // only fourth byte
-    _gdt[i].limit = uint16_t(limit & 0xffff);            // only bits 0-15 (2 low bytes)
+    _gdt[i].base_low = (uint16_t)(base & 0xffff);        // only 2 low bytes
+    _gdt[i].base_mid = (uint8_t)((base >> 16) & 0xff);   // only the third byte
+    _gdt[i].base_high = (uint8_t)((base >> 24) & 0xff);  // only fourth byte
+    _gdt[i].limit = (uint16_t)(limit & 0xffff);          // only bits 0-15 (2 low bytes)
 
     // Set flags
     _gdt[i].flags = access;
-    _gdt[i].grand = uint8_t((limit >> 16) & 0x0f);       // bits 48-51 of gdt are bits 16-19 of the segegment's limit
+    _gdt[i].grand = (uint8_t)((limit >> 16) & 0x0f);     // bits 48-51 of gdt are bits 16-19 of the segegment's limit
     _gdt[i].grand = _gdt[i].grand | (grand & 0xf0);      // only bits 4-7 of grand for the descriptor's grand
 }
 
