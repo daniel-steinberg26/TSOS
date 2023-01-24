@@ -10,7 +10,8 @@ static idtr           _idtr;
 // Installs idtr
 static void idt_install()
 {
-    _asm lidt[_idtr];
+    void* addr = &_idtr;
+    __asm__ ("lidt (%0)\n" :: "r" (addr));
 }
 
 // Default handler to catch unhandled system interrupts
@@ -71,6 +72,6 @@ int i86_idt_initialize(uint16_t code_selector)
     }
 
     idt_install();
-
+    a = 0;
     return 0;
 }
