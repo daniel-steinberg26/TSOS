@@ -58,14 +58,24 @@ int i86_gdt_initialize()
     // Set null descriptor
     gdt_set_descriptor(0, 0, 0, 0, 0);
 
-    // Set code descriptor
+    // Set kernel's code descriptor
     gdt_set_descriptor(1, 0, 0xffffffff,
         I86_GDT_DESC_READABLE_WRITEABLE | I86_GDT_DESC_EXECUTABLE | I86_GDT_DESC_CODE_DATA | I86_GDT_DESC_IN_MEMORY,
         I86_GDT_GRAND_LIMIT_HIGH_MASK | I86_GDT_DESC_32_BIT | I86_GDT_DESC_GRANULARITY_4K);
 
-    // Set data descriptor
+    // Set kernel's data descriptor
     gdt_set_descriptor(2, 0, 0xffffffff,
         I86_GDT_DESC_READABLE_WRITEABLE | I86_GDT_DESC_CODE_DATA | I86_GDT_DESC_IN_MEMORY,
+        I86_GDT_GRAND_LIMIT_HIGH_MASK | I86_GDT_DESC_32_BIT | I86_GDT_DESC_GRANULARITY_4K);
+
+    // Set user's data descriptor
+    gdt_set_descriptor(3, 0, 0xffffffff,
+        I86_GDT_DESC_READABLE_WRITEABLE | I86_GDT_DESC_EXECUTABLE | I86_GDT_DESC_IN_MEMORY | I86_GDT_DESC_PRIVILEGE_LEVEL_3,
+        I86_GDT_GRAND_LIMIT_HIGH_MASK | I86_GDT_DESC_32_BIT | I86_GDT_DESC_GRANULARITY_4K);
+
+    // Set user's data descriptor
+    gdt_set_descriptor(4, 0, 0xffffffff,
+        I86_GDT_DESC_READABLE_WRITEABLE | I86_GDT_DESC_CODE_DATA | I86_GDT_DESC_IN_MEMORY | I86_GDT_DESC_PRIVILEGE_LEVEL_3,
         I86_GDT_GRAND_LIMIT_HIGH_MASK | I86_GDT_DESC_32_BIT | I86_GDT_DESC_GRANULARITY_4K);
 
     gdt_install();
