@@ -1,7 +1,7 @@
 #ifndef IDT_H
 #define IDT_H
 
-#include <stdint.h>
+#include "utils.h"
 
 #define MAX_INTERRUPTS 256
 

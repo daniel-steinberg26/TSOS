@@ -1,7 +1,7 @@
 #ifndef GDT_H
 #define GDT_H
 
-#include <stdint.h>
+#include "utils.h"
 
 #define MAX_DESCRIPTORS                 3
 
