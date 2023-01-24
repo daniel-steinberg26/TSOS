@@ -10,7 +10,8 @@ static gdtr           _gdtr;
 // Installs gdtr
 static void gdt_install()
 {
-    _asm lgdt[_gdtr];
+    void* addr = &_gdtr;
+    __asm__("lgdt (%0)\n" :: "r" (addr));
 }
 
 
