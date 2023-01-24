@@ -15,7 +15,7 @@ static void idt_install()
 }
 
 // Default handler to catch unhandled system interrupts
-static void __cdecl i86_default_handler()
+static void i86_default_handler()
 {
     // print error - not implemented yet
 
