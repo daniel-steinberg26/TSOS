@@ -33,7 +33,7 @@ typedef struct idt_descriptor
     // Interrupt / Trap Gate: Bits 16-31 of the IR
     // Task Gate: not used
     uint16_t base_high;
-} idt_descriptor;
+} __attribute__((packed)) idt_descriptor;
 
 
 typedef struct idtr
@@ -43,7 +43,7 @@ typedef struct idtr
 
     // Base address of the idt
     uint32_t address;
-} idtr;
+} __attribute__((packed)) idtr;
 
 
 // Returns an iterrupt desriptor

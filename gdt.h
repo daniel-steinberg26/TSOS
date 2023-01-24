@@ -38,7 +38,7 @@ typedef struct gdt_descriptor
 
     // Bits 24-32 of the base address
     uint8_t base_high;
-} gdt_descriptor;
+} __attribute__((packed)) gdt_descriptor;
 
 
 typedef struct gdtr
@@ -48,7 +48,7 @@ typedef struct gdtr
 
     // Base address of the gdt
     uint32_t address;
-} gdtr;
+} __attribute__((packed)) gdtr;
 
 
 // Setup a descriptor in the gdt 
