@@ -63,12 +63,12 @@ int i86_idt_initialize(uint16_t code_selector)
     _idtr.size = sizeof(idt_descriptor) * MAX_INTERRUPTS - 1;
 
     // Null out the idt
-    memset((void*)&_idt[0], NULL, sizeof(idt_descriptor) * MAX_INTERRUPTS - 1);
+    memset((void*)&_idt[0], 0, sizeof(idt_descriptor) * MAX_INTERRUPTS - 1);
 
     for (int i = 0; i < MAX_INTERRUPTS; i++)
     {
         i86_install_ir(i, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT,
-            code_selector, i86_default_handler);
+            code_selector, (uint32_t)i86_default_handler);
     }
 
     idt_install();
