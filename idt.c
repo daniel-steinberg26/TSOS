@@ -15,7 +15,7 @@ static void idt_install()
 }
 
 // Default handler to catch unhandled system interrupts
-static void _cdecl i86_default_handler()
+static void __cdecl i86_default_handler()
 {
     // print error - not implemented yet
 
@@ -46,11 +46,11 @@ int i86_install_ir(uint32_t i, uint16_t flags, uint16_t selector, uint32_t irq)
     }
 
     // Set limit and base address
-    _idt[i].base_low = uint16_t(base & 0xffff);             // only 2 low bytes
-    _idt[i].base_high = uint16_t((base >> 16) & 0xffff);    // only the third byte
+    _idt[i].base_low = (uint16_t)(irq & 0xffff);              // only 2 low bytes
+    _idt[i].base_high = (uint16_t)((irq >> 16) & 0xffff);     // only the third byte
     _idt[i].selector = selector;
     _idt[i].reserved = 0;
-    _idt[i].flags = uint8_t(flags);                         // only high byte
+    _idt[i].flags = (uint8_t)(flags);                         // only high byte
 
     return 0;
 }
@@ -68,10 +68,9 @@ int i86_idt_initialize(uint16_t code_selector)
     for (int i = 0; i < MAX_INTERRUPTS; i++)
     {
         i86_install_ir(i, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT,
-            code_selector, (I86_IRQ_HANDLER)i86_default_handler)
+            code_selector, i86_default_handler);
     }
 
     idt_install();
-    a = 0;
     return 0;
 }
