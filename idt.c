@@ -68,7 +68,7 @@ int i86_idt_initialize(uint16_t code_selector)
     _idtr.size = sizeof(idt_descriptor) * MAX_INTERRUPTS - 1;
 
     // Null out the idt
-    memset((void*)&_idt[0], 0, sizeof(idt_descriptor) * MAX_INTERRUPTS - 1);
+    memset((void*)&_idt[0], 0, sizeof(idt_descriptor) * MAX_INTERRUPTS);
 
     for (int i = 0; i < MAX_INTERRUPTS; i++)
     {
