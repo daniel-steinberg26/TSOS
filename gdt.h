@@ -3,7 +3,7 @@
 
 #include "utils.h"
 
-#define MAX_DESCRIPTORS                 3
+#define MAX_DESCRIPTORS                 6
 
 #define I86_GDT_DESC_ACCESS             1           // used with virtual memory
 #define I86_GDT_DESC_READABLE_WRITEABLE 2           // default is readable
