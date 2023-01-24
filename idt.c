@@ -10,7 +10,7 @@ static idtr           _idtr;
 // Installs idtr
 static void idt_install()
 {
-    void* addr = &_idtr;
+    void* addr = (void*)&_idtr;
     __asm__ ("lidt (%0)\n" :: "r" (addr));
 }
 
@@ -19,7 +19,12 @@ static void i86_default_handler()
 {
     // print error - not implemented yet
 
-    for (;;);
+    *((char*)(0xB8080)) = '@';
+    *((char*)(0xB8082)) = '@';
+    *((char*)(0xB8084)) = '@';
+
+
+    for (;;) {}
 }
 
 // Returns an iterrupt desriptor
