@@ -52,12 +52,12 @@ typedef struct gdtr
 
 
 // Setup a descriptor in the gdt 
-extern void gdt_set_descriptor(uint32_t i, uint64_t base, uint64_t limit, uint8_t access, uint8_t grand);
+void gdt_set_descriptor(uint32_t i, uint64_t base, uint64_t limit, uint8_t access, uint8_t grand);
 
 // Returns descritor
-extern gdt_descriptor* i86_gdt_get_descriptor(int i);
+gdt_descriptor* i86_gdt_get_descriptor(int i);
 
 // Initializes gdt
-extern int i86_gdt_initialize();
+int i86_gdt_initialize();
 
 #endif
