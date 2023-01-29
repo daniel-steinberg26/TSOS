@@ -6,18 +6,34 @@ debug: makeImg
 		
 clean:
 		rm $(shell find -type f -name '*.bin')
+		rm $(shell find -type f -name '*.o')
 
-makeImg: boot0.bin boot1.bin initial_kernel.bin
+makeImg: boot0.bin boot1.bin kernel.bin
 		dd if=/dev/zero of=tsos.img bs=1024 count=1440
 		dd if=boot0.bin of=tsos.img conv=notrunc
 		dd if=boot1.bin of=tsos.img bs=512 seek=1 conv=notrunc
-		dd if=initial_kernel.bin of=tsos.img bs=512 seek=290 conv=notrunc
+		dd if=kernel.bin of=tsos.img bs=512 seek=290 conv=notrunc
 
 boot0.bin : boot0.asm
 		nasm -f bin boot0.asm -o boot0.bin
 		
 boot1.bin : boot1.asm
-		nasm -f bin boot1.asm -o boot1.bin
+		nasm -f bin boot1.asm -o boot1.bin	
 
-initial_kernel.bin : initial_kernel.asm
-		nasm -f bin initial_kernel.asm -o initial_kernel.bin
+kernel.bin : initial_kernel.o kernel.o gdt.o idt.o utils.o
+		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o -lgcc
+
+kernel.o : kernel.c
+		i686-elf-gcc -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+gdt.o : gdt.c
+		i686-elf-gcc -c gdt.c -o gdt.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+idt.o : idt.c
+		i686-elf-gcc -c idt.c -o idt.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+utils.o : utils.c
+		i686-elf-gcc -c utils.c -o utils.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+initial_kernel.o : initial_kernel.asm
+		nasm initial_kernel.asm -f elf32 -o initial_kernel.o
