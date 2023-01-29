@@ -8,15 +8,15 @@ static idtr           _idtr;
 
 
 // Installs idtr
-static void idt_install()
-{
+static void idt_install() {
+
     void* addr = (void*)&_idtr;
     __asm__ ("lidt (%0)\n" :: "r" (addr));
 }
 
 // Default handler to catch unhandled system interrupts
-void i86_default_handler()
-{
+void i86_default_handler() {
+
     // print error - not implemented yet
 
     *((char*)(0xB8080)) = '@';
@@ -28,27 +28,22 @@ void i86_default_handler()
 }
 
 // Returns an iterrupt desriptor
-idt_descriptor* i86_get_ir(uint32_t i)
-{
+idt_descriptor* i86_get_ir(uint32_t i) {
+
     if (i > MAX_INTERRUPTS)
-    {
         return NULL;
-    }
+
     return &_idt[i];
 }
 
 //installs interrupt handler into IDT
-int i86_install_ir(uint32_t i, uint8_t flags, uint16_t selector, uint32_t irq)
-{
+int i86_install_ir(uint32_t i, uint8_t flags, uint16_t selector, uint32_t irq) {
+
     if (i > MAX_INTERRUPTS)
-    {
         return 0;
-    }
 
     if (!irq)
-    {
         return 0;
-    }
 
     // Set limit and base address
     _idt[i].base_low = (uint16_t)(irq & 0xffff);              // only 2 low bytes
@@ -61,8 +56,8 @@ int i86_install_ir(uint32_t i, uint8_t flags, uint16_t selector, uint32_t irq)
 }
 
 // Initializes idt
-int i86_idt_initialize(uint16_t code_selector)
-{
+int i86_idt_initialize(uint16_t code_selector) {
+
     // Set idtr
     _idtr.address = (uint32_t)&_idt[0];
     _idtr.size = sizeof(idt_descriptor) * MAX_INTERRUPTS - 1;
@@ -70,8 +65,7 @@ int i86_idt_initialize(uint16_t code_selector)
     // Null out the idt
     memset((void*)&_idt[0], 0, sizeof(idt_descriptor) * MAX_INTERRUPTS);
 
-    for (int i = 0; i < MAX_INTERRUPTS; i++)
-    {
+    for (int i = 0; i < MAX_INTERRUPTS; i++) {
         i86_install_ir(i, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT,
             code_selector, (uint32_t)i86_default_handler);
     }

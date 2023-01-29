@@ -8,20 +8,18 @@ static gdtr           _gdtr;
 
 
 // Installs gdtr
-static void gdt_install()
-{
+static void gdt_install() {
+
     void* addr = (void*)&_gdtr;
     __asm__("lgdt (%0)\n" :: "r" (addr));
 }
 
 
 // Setup a descriptor in the gdt 
-void gdt_set_descriptor(uint32_t i, uint64_t base, uint64_t limit, uint8_t access, uint8_t grand)
-{
+void gdt_set_descriptor(uint32_t i, uint64_t base, uint64_t limit, uint8_t access, uint8_t grand) {
+
     if (i > MAX_DESCRIPTORS)
-    {
         return;
-    }
 
     // Reset descriptor to NULL
     memset((void*)&_gdt[i], 0, sizeof(gdt_descriptor));
@@ -39,18 +37,17 @@ void gdt_set_descriptor(uint32_t i, uint64_t base, uint64_t limit, uint8_t acces
 }
 
 // Returns descritor
-gdt_descriptor* i86_gdt_get_descriptor(int i)
-{
+gdt_descriptor* i86_gdt_get_descriptor(int i) {
+
     if (i >= MAX_DESCRIPTORS)
-    {
         return NULL;
-    }
+
     return &_gdt[i];
 }
 
 //Initializes gdt
-int i86_gdt_initialize()
-{
+int i86_gdt_initialize() {
+
     // Set gdtr
     _gdtr.address = (uint32_t)&_gdt[0];
     _gdtr.size = sizeof(gdt_descriptor) * MAX_DESCRIPTORS - 1;
@@ -68,7 +65,7 @@ int i86_gdt_initialize()
         I86_GDT_DESC_READABLE_WRITEABLE | I86_GDT_DESC_CODE_DATA | I86_GDT_DESC_IN_MEMORY,
         I86_GDT_GRAND_LIMIT_HIGH_MASK | I86_GDT_DESC_32_BIT | I86_GDT_DESC_GRANULARITY_4K);
 
-    // Set user's data descriptor
+    // Set user's code descriptor
     gdt_set_descriptor(3, 0, 0xffffffff,
         I86_GDT_DESC_READABLE_WRITEABLE | I86_GDT_DESC_EXECUTABLE | I86_GDT_DESC_IN_MEMORY | I86_GDT_DESC_PRIVILEGE_LEVEL_3,
         I86_GDT_GRAND_LIMIT_HIGH_MASK | I86_GDT_DESC_32_BIT | I86_GDT_DESC_GRANULARITY_4K);

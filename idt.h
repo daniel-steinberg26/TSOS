@@ -13,8 +13,8 @@
 #define I86_IDT_DESC_PRESENT 128
 
 
-typedef struct idt_descriptor
-{
+typedef struct idt_descriptor {
+
     // Interrupt / Trap Gate: Bits 0-15 of the IR
     // Task Gate: not used
     uint16_t base_low;
@@ -36,8 +36,8 @@ typedef struct idt_descriptor
 } __attribute__((packed)) idt_descriptor;
 
 
-typedef struct idtr
-{
+typedef struct idtr {
+
     // Size of the idt
     uint16_t size;
 
@@ -49,7 +49,7 @@ typedef struct idtr
 // Returns an iterrupt desriptor
 idt_descriptor* i86_get_ir(uint32_t i);
 
-//installs interrupt handler into IDT
+// Installs interrupt handler into IDT
 int i86_install_ir(uint32_t i, uint8_t flags, uint16_t selector, uint32_t irq);
 
 // Initializes idt

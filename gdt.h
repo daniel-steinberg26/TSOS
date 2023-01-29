@@ -21,8 +21,8 @@
 #define I86_GDT_DESC_GRANULARITY_4K     128
 
 
-typedef struct gdt_descriptor
-{
+typedef struct gdt_descriptor {
+
     // Bits 0-15 of the segment limit
     uint16_t limit;
 
@@ -41,8 +41,8 @@ typedef struct gdt_descriptor
 } __attribute__((packed)) gdt_descriptor;
 
 
-typedef struct gdtr
-{
+typedef struct gdtr {
+
     // Size of the entire gdt
     uint16_t size;
 
