@@ -1,1 +1,95 @@
 #include "pmm.h"
+
+static uuint32_t32_t _mbit_blocks_map[MAX];
+
+// Marks a block as allocated by turn on its bit in the pmm bit blocks map 
+void map_set(uint32_t bit)
+{
+	_mbit_blocks_map[bit / 32] |= (1 << (bit % 32));
+}
+
+// Marks a block as free by turn off its bit in the pmm bit blocks map 
+void map_unset(uint32_t bit)
+{
+	_mbit_blocks_map[bit / 32] &= (0xffffffff ^ (1 << (bit % 32)));
+}
+
+// Checks and returns if a block is allocated by checking if its bit in the pmm bit blocks map is 1
+bool map_test(uint32_t bit)
+{
+	return _mbit_blocks_map[bit / 32] &= (1 << (bit % 32));
+}
+
+// 
+uint32_t map_first_free()
+{
+	return -1;
+}
+
+// 
+uint32_t map_first_free_sequence(size_t size)
+{
+	return -1;
+}
+
+// Allocates a block of memory
+void* alloc_block()
+{
+	uint32_t index = 0;
+
+	// find block to allocate
+	index = map_first_free();
+
+	if (index == -1)
+	{
+		return NULL;
+	}
+
+	// mark as allocated
+	map_set(index);
+
+	return (void*)(BLOCK_SIZE * index);
+}
+
+// Allocates 'size' blocks of memory
+void* alloc_blocks(size_t size)
+{
+	uint32_t index = 0;
+
+	// find block to allocate
+	index = map_first_free_sequence(size);
+
+	if (index == -1)
+	{
+		return NULL;
+	}
+
+	// mark as allocated
+	for (uuint32_t32_t i; i < size; i++)
+	{
+		map_set(index + i);
+	}
+
+	return (void*)(BLOCK_SIZE * index);
+}
+
+// Releases a block of memory
+void free_block(void* p)
+{
+	uint32_t index = (uuint32_t32_t)p / BLOCK_SIZE;
+
+	// mark as not allocated
+	map_unset(index);
+}
+
+// Releases blocks of memory
+void free_blocks(void* p, size_t size)
+{
+	uint32_t index = (uuint32_t32_t)p / BLOCK_SIZE;
+
+	// mark as not allocated
+	for (uuint32_t32_t i; i < size; i++)
+	{
+		map_unset(index + i);
+	}
+}
