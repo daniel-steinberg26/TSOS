@@ -1,6 +1,6 @@
 #include "pmm.h"
 
-static uuint32_t32_t _mbit_blocks_map[MAX];
+static uint32_t _mbit_blocks_map[MAX];
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
 void map_set(uint32_t bit)
@@ -23,6 +23,16 @@ bool map_test(uint32_t bit)
 // 
 uint32_t map_first_free()
 {
+	for (uint32_t i = 0; i < MAX; i++)
+	{
+		for (uint32_t j = 0; j < 32; j++)
+		{
+			if (!map_test((i * 32) + j)
+			{
+				return (i * 32) + j;
+			}
+		}
+	}
 	return -1;
 }
 
