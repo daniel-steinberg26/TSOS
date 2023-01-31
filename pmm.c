@@ -39,6 +39,35 @@ uint32_t map_first_free()
 // 
 uint32_t map_first_free_sequence(size_t size)
 {
+	uint32_t first_bit = 0;
+	size_t size_counter = 0;
+	if (size == 0)
+	{
+		return -1;
+	}
+	for (uint32_t i = 0; i < MAX; i++)
+	{
+		for (uint32_t j = 0; j < 32; j++)
+		{
+			if (size_counter == size)
+			{
+				return first_bit;
+			}
+			if (!map_test((i * 32) + j)
+			{
+				size_counter++;	
+				if (size_counter == 1)
+				{
+					first_bit = (i * 32) + j;
+				}
+			}
+			else
+			{
+				size_counter = 0;
+			}
+		}
+		size_counter = 0;
+	}
 	return -1;
 }
 
