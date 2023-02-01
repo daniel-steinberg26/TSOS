@@ -1,6 +1,6 @@
 #include "pmm.h"
 
-static uint32_t _mbit_blocks_map[];
+static uint32_t* _mbit_blocks_map;
 static uint32_t _pmmngr_memory_size = 0;
 static uint32_t _pmmngr_used_blocks = 0;
 static uint32_t _pmmngr_max_blocks = 0;
@@ -30,7 +30,7 @@ uint32_t map_first_free()
 	{
 		for (uint32_t j = 0; j < 32; j++)
 		{
-			if (!map_test((i * 32) + j)
+			if (!map_test(i * 32) + j)
 			{
 				return (i * 32) + j;
 			}
@@ -56,7 +56,7 @@ uint32_t map_first_free_sequence(size_t size)
 			{
 				return first_bit;
 			}
-			if (!map_test((i * 32) + j)
+			if (!map_test(i * 32) + j)
 			{
 				size_counter++;	
 				if (size_counter == 1)
@@ -74,7 +74,7 @@ uint32_t map_first_free_sequence(size_t size)
 	return -1;
 }
 
-void pmmngr_initialize(size_t memSize, uint32_t bitmap)
+void pmmngr_initialize(size_t memSize, uint32_t* bitmap)
 {
 	_mbit_blocks_map = bitmap;
 	_pmmngr_memory_size = memSize;
@@ -88,7 +88,7 @@ void pmmngr_init_region(uint32_t base, size_t size)
 	uint32_t blocks = size / BLOCK_SIZE;
 	for (uint32_t i = 0; i < blocks; i++)
 	{
-		unmap_block(unmap_block);
+		map_unset(unmap_block);
 		unmap_block++;
 		_pmmngr_used_blocks--;
 	}
@@ -100,16 +100,16 @@ void pmmngr_deinit_region(uint32_t base, size_t size)
 	uint32_t blocks = size / BLOCK_SIZE;
 	for (uint32_t i = 0; i < blocks; i++)
 	{
-		map_block(map_block);
-		unmap_block++;
+		map_set(map_block);
+		map_block++;
 		_pmmngr_used_blocks++;
-	}
+	}	
 }
 
 // Allocates a block of memory
 void* alloc_block()
 {
-	uint32_t index = 0;
+	int32_t index = 0;
 
 	// find block to allocate
 	index = map_first_free();
@@ -128,7 +128,7 @@ void* alloc_block()
 // Allocates 'size' blocks of memory
 void* alloc_blocks(size_t size)
 {
-	uint32_t index = 0;
+	int32_t index = 0;
 
 	// find block to allocate
 	index = map_first_free_sequence(size);
@@ -139,7 +139,7 @@ void* alloc_blocks(size_t size)
 	}
 
 	// mark as allocated
-	for (uuint32_t32_t i; i < size; i++)
+	for (uint32_t i = 0; i < size; i++)
 	{
 		map_set(index + i);
 	}
@@ -150,7 +150,7 @@ void* alloc_blocks(size_t size)
 // Releases a block of memory
 void free_block(void* p)
 {
-	uint32_t index = (uuint32_t32_t)p / BLOCK_SIZE;
+	uint32_t index = (uint32_t)p / BLOCK_SIZE;
 
 	// mark as not allocated
 	map_unset(index);
@@ -159,10 +159,10 @@ void free_block(void* p)
 // Releases blocks of memory
 void free_blocks(void* p, size_t size)
 {
-	uint32_t index = (uuint32_t32_t)p / BLOCK_SIZE;
+	uint32_t index = (uint32_t)p / BLOCK_SIZE;
 
 	// mark as not allocated
-	for (uuint32_t32_t i; i < size; i++)
+	for (uint32_t i = 0; i < size; i++)
 	{
 		map_unset(index + i);
 	}
