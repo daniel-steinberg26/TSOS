@@ -12,19 +12,20 @@ void map_unset(uint32_t bit);
 
 // Checks and returns if a block is allocated by checking if its bit in the pmm bit blocks map is 1
 bool map_test(uint32_t bit);
-
-// 
+	
+// Finds the first free block
 uint32_t map_first_free();
 
-// 
+// Finds the first free sequence of blocks
 uint32_t map_first_free_sequence(size_t size);
 
-//
-void pmmngr_initialize(size_t memSize, uint32_t bitmap);
+// Initialize the pmm
+void pmmngr_initialize(size_t memSize, uint32_t* bitmap);
 
-//
+// Initialize a region for use
 void pmmngr_init_region(uint32_t base, size_t size);
-//
+
+// deinitialize a region (memory for kernel use only)
 void pmmngr_deinit_region(uint32_t base, size_t size);
 
 // Allocates a block of memory

@@ -23,10 +23,10 @@ bool map_test(uint32_t bit)
 	return _mbit_blocks_map[bit / 32] &= (1 << (bit % 32));
 }
 
-// 
+// Returns the first free block in the memory
 uint32_t map_first_free()
 {
-	for (uint32_t i = 0; i < MAX; i++)
+	for (uint32_t i = 0; i < MAX; i++) // this loops runs on every bit on the bit map and finds the first free block
 	{
 		for (uint32_t j = 0; j < 32; j++)
 		{
@@ -39,7 +39,7 @@ uint32_t map_first_free()
 	return -1;
 }
 
-// 
+// Returns the first sequence of free blocks
 uint32_t map_first_free_sequence(size_t size)
 {
 	uint32_t first_bit = 0;
@@ -48,7 +48,7 @@ uint32_t map_first_free_sequence(size_t size)
 	{
 		return -1;
 	}
-	for (uint32_t i = 0; i < MAX; i++)
+	for (uint32_t i = 0; i < MAX; i++) // this loops runs on every bit on the bit map and finds the first free sequence of blocks
 	{
 		for (uint32_t j = 0; j < 32; j++)
 		{
@@ -74,6 +74,7 @@ uint32_t map_first_free_sequence(size_t size)
 	return -1;
 }
 
+// Initilaize the pmm
 void pmmngr_initialize(size_t memSize, uint32_t* bitmap)
 {
 	_mbit_blocks_map = bitmap;
@@ -82,6 +83,7 @@ void pmmngr_initialize(size_t memSize, uint32_t* bitmap)
 	_pmmngr_used_blocks = 0;
 }
 
+// Initialize blocks for use
 void pmmngr_init_region(uint32_t base, size_t size)
 {
 	uint32_t unmap_block = base / BLOCK_SIZE;
@@ -94,6 +96,7 @@ void pmmngr_init_region(uint32_t base, size_t size)
 	}
 }
 
+// deinitialize blocks for kernel use so the pmm can't access this memory
 void pmmngr_deinit_region(uint32_t base, size_t size)
 {
 	uint32_t map_block = base / BLOCK_SIZE;
