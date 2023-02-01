@@ -1,6 +1,9 @@
 #include "pmm.h"
 
 static uint32_t _mbit_blocks_map[MAX];
+static uint32_t _pmmngr_memory_size = 0;
+static uint32_t _pmmngr_used_blocks = 0;
+static uint32_t _pmmngr_max_blocks = 0;
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
 void map_set(uint32_t bit)
