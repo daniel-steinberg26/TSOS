@@ -2,7 +2,7 @@
 #define PMM_H
 
 #include "utils.h"
-
+#define BLOCK_SIZE 4096
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
 void map_set(uint32_t bit);
@@ -17,7 +17,15 @@ bool map_test(uint32_t bit);
 uint32_t map_first_free();
 
 // 
-uint32_t map_first_free_sequence(size_t size)
+uint32_t map_first_free_sequence(size_t size);
+
+//
+void pmmngr_initialize(size_t memSize, uint32_t bitmap);
+
+//
+void pmmngr_init_region(uint32_t base, size_t size);
+//
+void pmmngr_deinit_region(uint32_t base, size_t size);
 
 // Allocates a block of memory
 void* alloc_block();

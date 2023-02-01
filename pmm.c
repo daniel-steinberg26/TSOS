@@ -1,6 +1,6 @@
 #include "pmm.h"
 
-static uint32_t _mbit_blocks_map[MAX];
+static uint32_t _mbit_blocks_map[];
 static uint32_t _pmmngr_memory_size = 0;
 static uint32_t _pmmngr_used_blocks = 0;
 static uint32_t _pmmngr_max_blocks = 0;
@@ -72,6 +72,38 @@ uint32_t map_first_free_sequence(size_t size)
 		size_counter = 0;
 	}
 	return -1;
+}
+
+void pmmngr_initialize(size_t memSize, uint32_t bitmap)
+{
+	_mbit_blocks_map = bitmap;
+	_pmmngr_memory_size = memSize;
+	_pmmngr_max_blocks = (memSize * 1024) / BLOCK_SIZE;
+	_pmmngr_used_blocks = 0;
+}
+
+void pmmngr_init_region(uint32_t base, size_t size)
+{
+	uint32_t unmap_block = base / BLOCK_SIZE;
+	uint32_t blocks = size / BLOCK_SIZE;
+	for (uint32_t i = 0; i < blocks; i++)
+	{
+		unmap_block(unmap_block);
+		unmap_block++;
+		_pmmngr_used_blocks--;
+	}
+}
+
+void pmmngr_deinit_region(uint32_t base, size_t size)
+{
+	uint32_t map_block = base / BLOCK_SIZE;
+	uint32_t blocks = size / BLOCK_SIZE;
+	for (uint32_t i = 0; i < blocks; i++)
+	{
+		map_block(map_block);
+		unmap_block++;
+		_pmmngr_used_blocks++;
+	}
 }
 
 // Allocates a block of memory
