@@ -7,7 +7,6 @@
 #define BLOCK_SIZE 4096
 #define MAX 32736
 #define FOUR_BYTES 32
-#define KB 1024
 
 
 extern uint32_t _kernel_start;

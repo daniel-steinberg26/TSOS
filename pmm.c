@@ -3,7 +3,6 @@
 static uint32_t _pmmngr_blocks_map[MAX];			// bit map
 static uint32_t _pmmngr_memory_size = 0;
 static uint32_t _pmmngr_used_blocks = 0;
-static uint32_t _pmmngr_max_blocks = 0;
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
 static void map_set(uint32_t bit) {
@@ -80,7 +79,6 @@ void pmmngr_initialize(size_t memSize) {
 	}
 
 	_pmmngr_memory_size = memSize;
-	_pmmngr_max_blocks = (memSize * KB) / BLOCK_SIZE;
 	_pmmngr_used_blocks = end - first;
 }
 
