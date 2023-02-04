@@ -25,7 +25,7 @@ uint32_t map_first_free();
 uint32_t map_first_free_sequence(size_t size);
 
 // Initialize the pmm
-void pmmngr_initialize(size_t memSize, uint32_t* bitmap);
+void pmmngr_initialize(size_t memSize);
 
 // Initialize a region for use
 void pmmngr_init_region(uint32_t base, size_t size);

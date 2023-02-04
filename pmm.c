@@ -66,9 +66,8 @@ uint32_t map_first_free_sequence(size_t size) {
 }
 
 // Initilaize the pmm
-void pmmngr_initialize(size_t memSize, uint32_t* bitmap) {
+void pmmngr_initialize(size_t memSize) {
 
-	_pmmngr_blocks_map = bitmap;
 	_pmmngr_memory_size = memSize;
 	_pmmngr_max_blocks = (memSize * KB) / BLOCK_SIZE;
 	_pmmngr_used_blocks = 0;
