@@ -10,6 +10,10 @@
 #define KB 1024
 
 
+extern uint32_t _kernel_start;
+extern uint32_t _kernel_end;
+
+
 // Initialize the pmm
 void pmmngr_initialize(size_t memSize);
 
@@ -20,15 +24,15 @@ void pmmngr_init_region(uint32_t base, size_t size);
 void pmmngr_deinit_region(uint32_t base, size_t size);
 
 // Allocates a block of memory
-void* alloc_block();
+void* pmmngr_alloc_block();
 
 // Allocates 'size' blocks of memory
-void* alloc_blocks(size_t size);
+void* pmmngr_alloc_blocks(size_t size);
 
 // Releases a block of memory
-void free_block(void* p);
+void pmmngr_free_block(void* p);
 
 // Releases blocks of memory
-void free_blocks(void* p, size_t size);
+void pmmngr_free_blocks(void* p, size_t size);
 
 #endif

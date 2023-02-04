@@ -102,7 +102,7 @@ void pmmngr_deinit_region(uint32_t base, size_t size) {
 }
 
 // Allocates a block of memory
-void* alloc_block() {
+void* pmmngr_alloc_block() {
 
 	int32_t index = 0;
 
@@ -119,7 +119,7 @@ void* alloc_block() {
 }
 
 // Allocates 'size' blocks of memory
-void* alloc_blocks(size_t size) {
+void* pmmngr_alloc_blocks(size_t size) {
 
 	int32_t index = 0;
 
@@ -138,7 +138,7 @@ void* alloc_blocks(size_t size) {
 }
 
 // Releases a block of memory
-void free_block(void* p) {
+void pmmngr_free_block(void* p) {
 
 	uint32_t index = (uint32_t)p / BLOCK_SIZE;
 
@@ -147,7 +147,7 @@ void free_block(void* p) {
 }
 
 // Releases blocks of memory
-void free_blocks(void* p, size_t size) {
+void pmmngr_free_blocks(void* p, size_t size) {
 
 	uint32_t index = (uint32_t)p / BLOCK_SIZE;
 
