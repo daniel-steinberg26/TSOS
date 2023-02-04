@@ -2,7 +2,10 @@
 #define PMM_H
 
 #include "utils.h"
+
+
 #define BLOCK_SIZE 4096
+#define MAX 32736
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
 void map_set(uint32_t bit);
