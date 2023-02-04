@@ -68,6 +68,17 @@ static uint32_t map_first_free_sequence(size_t size) {
 // Initilaize the pmm
 void pmmngr_initialize(size_t memSize) {
 
+	uint32_t first = (uint32_t)&_kernel_start / BLOCK_SIZE;
+	uint32_t end = ((uint32_t)&_kernel_end - (uint32_t)&_kernel_start) / BLOCK_SIZE;
+
+	if (((uint32_t)&_kernel_end - (uint32_t)&_kernel_start) % BLOCK_SIZE)
+		end++;
+
+	// Mark kernel's memory blocks as used
+	for (uint32_t i = first; i <= end; i++) {
+		map_set(i);
+	}
+
 	_pmmngr_memory_size = memSize;
 	_pmmngr_max_blocks = (memSize * KB) / BLOCK_SIZE;
 	_pmmngr_used_blocks = 0;
