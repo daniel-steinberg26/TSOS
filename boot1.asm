@@ -42,6 +42,9 @@ main:
 	lgdt [DESCRIPTORS]
 	popa
     
+    ; get memory size
+    call get_memory_size
+    jmp $
 
     ; Switch to protected mode
     mov eax, cr0
@@ -56,11 +59,14 @@ main:
 %include "stdio.asm"
 %include "GDT.asm"
 %include "ata.asm"
+%include "memory.asm"
 
 
 ; variables
 
 err_msg             db 0x0A, "Failed enable A20", 0x00
+size                dd 0
+msg                 db 0x0A, "number: ", 5, 6, 7, " !", 0x00
 
 
 [bits 32]
