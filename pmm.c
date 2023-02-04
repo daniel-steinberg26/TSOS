@@ -81,7 +81,7 @@ void pmmngr_initialize(size_t memSize) {
 
 	_pmmngr_memory_size = memSize;
 	_pmmngr_max_blocks = (memSize * KB) / BLOCK_SIZE;
-	_pmmngr_used_blocks = 0;
+	_pmmngr_used_blocks = end - first;
 }
 
 // Initialize blocks for use
@@ -126,6 +126,8 @@ void* pmmngr_alloc_block() {
 	// mark as allocated
 	map_set(index);
 
+	_pmmngr_used_blocks++;
+
 	return (void*)(BLOCK_SIZE * index);
 }
 
@@ -145,6 +147,8 @@ void* pmmngr_alloc_blocks(size_t size) {
 		map_set(index + i);
 	}
 
+	_pmmngr_used_blocks += size;
+
 	return (void*)(BLOCK_SIZE * index);
 }
 
@@ -155,6 +159,8 @@ void pmmngr_free_block(void* p) {
 
 	// mark as not allocated
 	map_unset(index);
+
+	_pmmngr_used_blocks--;
 }
 
 // Releases blocks of memory
@@ -166,4 +172,6 @@ void pmmngr_free_blocks(void* p, size_t size) {
 	for (uint32_t i = 0; i < size; i++) {
 		map_unset(index + i);
 	}
+
+	_pmmngr_used_blocks -= size;
 }
