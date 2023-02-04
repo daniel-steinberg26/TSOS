@@ -104,7 +104,7 @@ void pmmngr_deinit_region(uint32_t base, size_t size) {
 // Allocates a block of memory
 void* alloc_block() {
 
-	uint32_t index = 0;
+	int32_t index = 0;
 
 	// find block to allocate
 	index = map_first_free();
@@ -121,7 +121,7 @@ void* alloc_block() {
 // Allocates 'size' blocks of memory
 void* alloc_blocks(size_t size) {
 
-	uint32_t index = 0;
+	int32_t index = 0;
 
 	// find block to allocate
 	index = map_first_free_sequence(size);
