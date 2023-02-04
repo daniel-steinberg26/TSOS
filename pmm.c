@@ -7,17 +7,17 @@ static uint32_t _pmmngr_max_blocks = 0;
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
 void map_set(uint32_t bit) {
-	_mbit_blocks_map[bit / 32] |= (1 << (bit % 32));
+	_pmmngr_blocks_map[bit / FOUR_BYTES] |= (1 << (bit % FOUR_BYTES));
 }
 
 // Marks a block as free by turn off its bit in the pmm bit blocks map 
 void map_unset(uint32_t bit) {
-	_mbit_blocks_map[bit / 32] &= (0xffffffff ^ (1 << (bit % 32)));
+	_pmmngr_blocks_map[bit / FOUR_BYTES] &= (0xffffffff ^ (1 << (bit % FOUR_BYTES)));
 }
 
 // Checks and returns if a block is allocated by checking if its bit in the pmm bit blocks map is 1
 bool map_test(uint32_t bit) {
-	return _mbit_blocks_map[bit / 32] &= (1 << (bit % 32));
+	return _pmmngr_blocks_map[bit / FOUR_BYTES] &= (1 << (bit % FOUR_BYTES));
 }
 
 // Returns the first free block in the memory
@@ -26,10 +26,10 @@ uint32_t map_first_free() {
 	// This loop runs on every bit on the bit map and finds the first free block
 	for (uint32_t i = 0; i < MAX; i++) {
 
-		for (uint32_t j = 0; j < 32; j++) {
+		for (uint32_t j = 0; j < FOUR_BYTES; j++) {
 
-			if (!map_test(i * 32) + j)
-				return (i * 32) + j;
+			if (!map_test(i * FOUR_BYTES) + j)
+				return (i * FOUR_BYTES) + j;
 		}
 	}
 	return -1;
@@ -47,15 +47,15 @@ uint32_t map_first_free_sequence(size_t size) {
 	// This loop runs on every bit on the bit map and finds the first free sequence of blocks
 	for (uint32_t i = 0; i < MAX; i++) {
 
-		for (uint32_t j = 0; j < 32; j++) {
+		for (uint32_t j = 0; j < FOUR_BYTES; j++) {
 
 			if (size_counter == size)
 				return first_bit;
 
-			if (!map_test(i * 32) + j) {
+			if (!map_test(i * FOUR_BYTES) + j) {
 				size_counter++;
 				if (size_counter == 1)
-					first_bit = (i * 32) + j;
+					first_bit = (i * FOUR_BYTES) + j;
 			}
 			else
 				size_counter = 0;
@@ -68,9 +68,9 @@ uint32_t map_first_free_sequence(size_t size) {
 // Initilaize the pmm
 void pmmngr_initialize(size_t memSize, uint32_t* bitmap) {
 
-	_mbit_blocks_map = bitmap;
+	_pmmngr_blocks_map = bitmap;
 	_pmmngr_memory_size = memSize;
-	_pmmngr_max_blocks = (memSize * 1024) / BLOCK_SIZE;
+	_pmmngr_max_blocks = (memSize * KB) / BLOCK_SIZE;
 	_pmmngr_used_blocks = 0;
 }
 
@@ -105,7 +105,7 @@ void pmmngr_deinit_region(uint32_t base, size_t size) {
 // Allocates a block of memory
 void* alloc_block() {
 
-	int32_t index = 0;
+	uint32_t index = 0;
 
 	// find block to allocate
 	index = map_first_free();
@@ -122,7 +122,7 @@ void* alloc_block() {
 // Allocates 'size' blocks of memory
 void* alloc_blocks(size_t size) {
 
-	int32_t index = 0;
+	uint32_t index = 0;
 
 	// find block to allocate
 	index = map_first_free_sequence(size);

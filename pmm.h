@@ -6,6 +6,8 @@
 
 #define BLOCK_SIZE 4096
 #define MAX 32736
+#define FOUR_BYTES 32
+#define KB 1024
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
 void map_set(uint32_t bit);
