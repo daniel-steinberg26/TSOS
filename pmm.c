@@ -6,22 +6,22 @@ static uint32_t _pmmngr_used_blocks = 0;
 static uint32_t _pmmngr_max_blocks = 0;
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
-void map_set(uint32_t bit) {
+static void map_set(uint32_t bit) {
 	_pmmngr_blocks_map[bit / FOUR_BYTES] |= (1 << (bit % FOUR_BYTES));
 }
 
 // Marks a block as free by turn off its bit in the pmm bit blocks map 
-void map_unset(uint32_t bit) {
+static void map_unset(uint32_t bit) {
 	_pmmngr_blocks_map[bit / FOUR_BYTES] &= (0xffffffff ^ (1 << (bit % FOUR_BYTES)));
 }
 
 // Checks and returns if a block is allocated by checking if its bit in the pmm bit blocks map is 1
-bool map_test(uint32_t bit) {
+static bool map_test(uint32_t bit) {
 	return _pmmngr_blocks_map[bit / FOUR_BYTES] &= (1 << (bit % FOUR_BYTES));
 }
 
 // Returns the first free block in the memory
-uint32_t map_first_free() {
+static uint32_t map_first_free() {
 
 	// This loop runs on every bit on the bit map and finds the first free block
 	for (uint32_t i = 0; i < MAX; i++) {
@@ -36,7 +36,7 @@ uint32_t map_first_free() {
 }
 
 // Returns the first sequence of free blocks
-uint32_t map_first_free_sequence(size_t size) {
+static uint32_t map_first_free_sequence(size_t size) {
 
 	uint32_t first_bit = 0;
 	size_t size_counter = 0;
