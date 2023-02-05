@@ -41,10 +41,7 @@ main:
 	pusha
 	lgdt [DESCRIPTORS]
 	popa
-    
-    ; get memory size
-    call get_memory_size
-    jmp $
+
 
     ; Switch to protected mode
     mov eax, cr0
