@@ -14,7 +14,7 @@ extern uint32_t _kernel_end;
 
 
 // Initialize the pmm
-void pmmngr_initialize(size_t memSize);
+void pmmngr_initialize();
 
 // Initialize a region for use
 void pmmngr_init_region(uint32_t base, size_t size);

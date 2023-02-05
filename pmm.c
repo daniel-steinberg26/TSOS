@@ -1,7 +1,6 @@
 #include "pmm.h"
 
 static uint32_t _pmmngr_blocks_map[MAX];			// bit map
-static uint32_t _pmmngr_memory_size = 0;
 static uint32_t _pmmngr_used_blocks = 0;
 
 // Marks a block as allocated by turn on its bit in the pmm bit blocks map 
@@ -65,7 +64,7 @@ static int32_t map_first_free_sequence(size_t size) {
 }
 
 // Initilaize the pmm
-void pmmngr_initialize(size_t memSize) {
+void pmmngr_initialize() {
 
 	uint32_t first = (uint32_t)&_kernel_start / BLOCK_SIZE;
 	uint32_t end = ((uint32_t)&_kernel_end - (uint32_t)&_kernel_start) / BLOCK_SIZE;
@@ -78,7 +77,6 @@ void pmmngr_initialize(size_t memSize) {
 		map_set(i);
 	}
 
-	_pmmngr_memory_size = memSize;
 	_pmmngr_used_blocks = end - first;
 }
 
