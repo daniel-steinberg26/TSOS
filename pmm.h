@@ -13,13 +13,13 @@ extern uint32_t _kernel_start;
 extern uint32_t _kernel_end;
 
 
-// Initialize the pmm
+// Initializes the pmm
 void pmmngr_initialize();
 
-// Initialize a region for use
+// Initializes a region for use
 void pmmngr_init_region(uint32_t base, size_t size);
 
-// deinitialize a region (memory for kernel use only)
+// deinitializes a region (memory for kernel use only)
 void pmmngr_deinit_region(uint32_t base, size_t size);
 
 // Allocates a block of memory

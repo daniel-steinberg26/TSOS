@@ -63,7 +63,7 @@ static int32_t map_first_free_sequence(size_t size) {
 	return -1;
 }
 
-// Initilaize the pmm
+// Initilaizes the pmm
 void pmmngr_initialize() {
 
 	uint32_t first = (uint32_t)&_kernel_start / BLOCK_SIZE;
@@ -80,7 +80,7 @@ void pmmngr_initialize() {
 	_pmmngr_used_blocks = end - first + 1;
 }
 
-// Initialize blocks for use
+// Initializes blocks for use
 void pmmngr_init_region(uint32_t base, size_t size) {
 
 	uint32_t unmap_block = base / BLOCK_SIZE;
@@ -94,7 +94,7 @@ void pmmngr_init_region(uint32_t base, size_t size) {
 	}
 }
 
-// deinitialize blocks for kernel use so the pmm can't access this memory
+// deinitializes blocks for kernel use so the pmm can't access this memory
 void pmmngr_deinit_region(uint32_t base, size_t size) {
 
 	uint32_t map_block = base / BLOCK_SIZE;
