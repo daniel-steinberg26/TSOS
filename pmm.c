@@ -67,7 +67,7 @@ static int32_t map_first_free_sequence(size_t size) {
 void pmmngr_initialize() {
 
 	uint32_t first = (uint32_t)&_kernel_start / BLOCK_SIZE;
-	uint32_t end = ((uint32_t)&_kernel_end - (uint32_t)&_kernel_start) / BLOCK_SIZE;
+	uint32_t end = (uint32_t)&_kernel_end / BLOCK_SIZE;
 
 	if (((uint32_t)&_kernel_end - (uint32_t)&_kernel_start) % BLOCK_SIZE)
 		end++;
@@ -77,7 +77,7 @@ void pmmngr_initialize() {
 		map_set(i);
 	}
 
-	_pmmngr_used_blocks = end - first;
+	_pmmngr_used_blocks = end - first + 1;
 }
 
 // Initialize blocks for use
