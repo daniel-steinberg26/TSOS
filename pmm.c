@@ -20,7 +20,7 @@ static bool map_test(uint32_t bit) {
 }
 
 // Returns the first free block in the memory
-static uint32_t map_first_free() {
+static int32_t map_first_free() {
 
 	// This loop runs on every bit on the bit map and finds the first free block
 	for (uint32_t i = 0; i < MAX; i++) {
@@ -35,7 +35,7 @@ static uint32_t map_first_free() {
 }
 
 // Returns the first sequence of free blocks
-static uint32_t map_first_free_sequence(size_t size) {
+static int32_t map_first_free_sequence(size_t size) {
 
 	uint32_t first_bit = 0;
 	size_t size_counter = 0;
