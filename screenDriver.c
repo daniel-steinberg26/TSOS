@@ -4,8 +4,7 @@ static char* screenAddr = (char*)SCREEN;
 
 // cleans the screen
 void clean_screen() {
-	for (char* i = (char*)SCREEN; i < (char*)SCREEN_END; i++)
-	{
+	for (char* i = (char*)SCREEN; i < (char*)SCREEN_END; i++) {
 		*i = SPACE;
 		*++i = WHITE;
 	}
@@ -14,8 +13,7 @@ void clean_screen() {
 
 // prints a string with color
 void print_string(const uint8_t color, const char* string) {
-	for (; *string != 0; string++, screenAddr++)
-	{
+	for (; *string != 0; string++, screenAddr++) {
 		*screenAddr = *string;
 		screenAddr++;
 		*screenAddr = color;
