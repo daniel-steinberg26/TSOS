@@ -20,8 +20,8 @@ boot0.bin : boot0.asm
 boot1.bin : boot1.asm
 		nasm -f bin boot1.asm -o boot1.bin	
 
-kernel.bin : initial_kernel.o kernel.o gdt.o idt.o utils.o screenDriver.o
-		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o screenDriver.o -lgcc
+kernel.bin : initial_kernel.o kernel.o gdt.o idt.o utils.o pmm.o screenDriver.o
+		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o pmm.o screenDriver.o -lgcc
 
 kernel.o : kernel.c
 		i686-elf-gcc -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
@@ -34,6 +34,9 @@ idt.o : idt.c
 
 utils.o : utils.c
 		i686-elf-gcc -c utils.c -o utils.o -std=gnu99 -ffreestanding -Wall -Wextra
+		
+pmm.o : pmm.c
+		i686-elf-gcc -c pmm.c -o pmm.o -std=gnu99 -ffreestanding -Wall -Wextra
 
 screenDriver.o : screenDriver.c
 		i686-elf-gcc -c screenDriver.c -o screenDriver.o -std=gnu99 -ffreestanding -Wall -Wextra

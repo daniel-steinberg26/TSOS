@@ -41,7 +41,7 @@ main:
 	pusha
 	lgdt [DESCRIPTORS]
 	popa
-    
+
 
     ; Switch to protected mode
     mov eax, cr0
