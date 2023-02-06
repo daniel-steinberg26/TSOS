@@ -6,10 +6,14 @@
 #define SCREEN 0xB8000
 #define SCREEN_END 0xB8FA0
 #define MAX_COLS 80
-#define MAX_ROWS 25
 
+// cleans the screen
 extern void cleanScrean();
+
+// prints a string with color
 extern void print_string(const uint8_t color, const char* string);
+
+// moves the cursor to a different position on the sacreen 
 extern void moveCursor(int x, int y);
 
 #endif
