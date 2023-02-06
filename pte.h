@@ -10,4 +10,7 @@
 #define I86_PTE_FRAME 0x7FFFF000
 
 
+typedef uint32_t pt_entry;			//  page table entry - page
+
+
 #endif
