@@ -11,4 +11,7 @@
 #define I86_PDE_FRAME 0x7FFFF000
 
 
+typedef uint32_t pd_entry;			//  page directory entry
+
+
 #endif
