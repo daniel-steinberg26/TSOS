@@ -18,11 +18,12 @@ void print_string(const uint8_t color, const char* string) {
 		screenAddr++;
 		*screenAddr = color;
 	}
+	move_cursor((((uint32_t)(screenAddr) - (uint32_t)(SCREEN)) / 2) % MAX_COLS, ((uint32_t)(screenAddr) - (uint32_t)(SCREEN)) / 2 / MAX_COLS);
 }
 
 // this function moves the cursor on the screen 
 void move_cursor(uint32_t x, uint32_t y) {
-	if (x > MAX_ROWS || y > MAX_COLS)
+	if (x >= MAX_ROWS || y >= MAX_COLS)
 	{
 		return;
 	}
