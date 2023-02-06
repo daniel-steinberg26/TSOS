@@ -8,12 +8,12 @@
 #define MAX_COLS 80
 
 // cleans the screen
-extern void cleanScrean();
+extern void clean_screen();
 
 // prints a string with color
 extern void print_string(const uint8_t color, const char* string);
 
 // moves the cursor to a different position on the sacreen 
-extern void moveCursor(int x, int y);
+extern void move_cursor(int x, int y);
 
 #endif
