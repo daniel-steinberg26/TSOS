@@ -1,15 +1,15 @@
 #include "screenDriver.h"
 
-static volatile char* screenAddr = (volatile char*)SCREEN;
+static char* screenAddr = (char*)SCREEN;
 
 // cleans the screen
 void cleanScrean() {
-	for (volatile char* i = (volatile char*)SCREEN; i < (volatile char*)SCREEN_END; i++)
+	for (char* i = (char*)SCREEN; i < (char*)SCREEN_END; i++)
 	{
 		*i = SPACE;
 		*++i = BLACK;
 	}
-	screenAddr = (volatile char*)SCREEN;
+	screenAddr = (char*)SCREEN;
 }
 
 // prints a string with color
@@ -22,7 +22,7 @@ void print_string(const uint8_t color, const char* string) {
 	}
 }
 
-// this function moves the cursor on the screen
+// this function moves the cursor on the screen 
 void moveCursor(int x, int y) {
 	uint16_t pos = y * MAX_COLS + x;
 	__asm__ __volatile__("mov $0x3D4, %%dx\n" "mov $0xF, %%al\n" "outb %%al, %%dx":::);
