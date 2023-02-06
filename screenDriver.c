@@ -7,7 +7,7 @@ void cleanScrean() {
 	for (char* i = (char*)SCREEN; i < (char*)SCREEN_END; i++)
 	{
 		*i = SPACE;
-		*++i = BLACK;
+		*++i = WHITE;
 	}
 	screenAddr = (char*)SCREEN;
 }

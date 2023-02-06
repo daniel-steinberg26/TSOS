@@ -1,7 +1,7 @@
 #ifndef SCREENDRIVER_H
 #define SCREENDRIVER_H
 #include "utils.h"
-#define BLACK 0
+#define WHITE 15
 #define SPACE ' '
 #define SCREEN 0xB8000
 #define SCREEN_END 0xB8FA0
