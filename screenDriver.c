@@ -22,6 +22,10 @@ void print_string(const uint8_t color, const char* string) {
 
 // this function moves the cursor on the screen 
 void move_cursor(uint32_t x, uint32_t y) {
+	if (x > MAX_ROWS || y > MAX_COLS)
+	{
+		return;
+	}
 	uint16_t pos = y * MAX_COLS + x;
 	screenAddr = (char*)SCREEN + 2 * pos;
 	__asm__ __volatile__("mov $0x3D4, %%dx\n" "mov $0xF, %%al\n" "outb %%al, %%dx":::);
