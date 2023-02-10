@@ -15,6 +15,16 @@
 
 #define PAGE_SIZE 4096				// 4KB
 
+typedef uint32_t virtual_addr;
+
+struct ptable {
+	pt_entry entries[ENTRIES];
+};
+
+struct pdirectory {
+	pd_entry entries[ENTRIES];
+};
+
 
 void vmmngr_allocat_page(pt_entry* pte);
 void vmmngr_free_page(pt_entry* pte);
