@@ -25,6 +25,17 @@ struct pdirectory {
 	pd_entry entries[ENTRIES];
 } typedef pdirectory;
 
+// Gets a pointer to the pte of the virtual address parameter
+pt_entry* get_pte(ptable* pt, virtual_addr addr);
+
+// Gets a pointer to the pde of the virtual address parameter
+pd_entry* get_pde(pdirectory* pd, virtual_addr addr);
+
+// Switches to a new page directory
+bool vmmngr_switch_pdirectory(pdirectory* pd);
+
+// Maps a page - a physical address to a virtual address
+void vmmngr_map_page(void* paddr, void* vaddr);
 
 void vmmngr_allocat_page(pt_entry* pte);
 void vmmngr_free_page(pt_entry* pte);
