@@ -1,7 +1,6 @@
 #include "gdt.h"
 #include "idt.h"
 #include "pmm.h"
-#include "vmm.h"
 
 void kmain(void)
 {

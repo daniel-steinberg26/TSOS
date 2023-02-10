@@ -9,7 +9,6 @@ void clean_screen() {
 		*++i = WHITE;
 	}
 	screenAddr = (char*)SCREEN;
-	move_cursor(0, 0);
 }
 
 // prints a string with color
