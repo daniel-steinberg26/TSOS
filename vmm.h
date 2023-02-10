@@ -19,11 +19,11 @@ typedef uint32_t virtual_addr;
 
 struct ptable {
 	pt_entry entries[ENTRIES];
-};
+} typedef ptable;
 
 struct pdirectory {
 	pd_entry entries[ENTRIES];
-};
+} typedef pdirectory;
 
 
 void vmmngr_allocat_page(pt_entry* pte);
