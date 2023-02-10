@@ -4,6 +4,17 @@
 #include "utils.h"
 #include "pde.h"
 #include "pte.h"
+#include "pmm.h"
+
+
+#define ENTRIES 1024
+
+#define PAGE_DIRECTORY_INDEX(x) ((x) >> 22)
+#define PAGE_TABLE_INDEX(x) (((x) >> 12) & 0x3ff)
+#define PAGE_PHISICAL_ADDRESS(x) (*x & 0x3ff)
+
+#define PAGE_SIZE 4096				// 4KB
+
 
 void vmmngr_allocat_page(pt_entry* pte);
 void vmmngr_free_page(pt_entry* pte);
