@@ -11,7 +11,7 @@
 
 #define PAGE_DIRECTORY_INDEX(x) ((x) >> 22)
 #define PAGE_TABLE_INDEX(x) (((x) >> 12) & 0x3ff)
-#define PAGE_PHISICAL_ADDRESS(x) (*x & 0x3ff)
+#define PAGE_PHISICAL_ADDRESS(x) (*x & ~0xfff)		// pte's 12-31 bits
 
 #define PAGE_SIZE 4096				// 4KB
 
