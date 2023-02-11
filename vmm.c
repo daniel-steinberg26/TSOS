@@ -62,10 +62,15 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 	pte_set_frame(page, (uint32_t)paddr);
 }
 
-bool vmmngr_allocat_page(pt_entry* pte)
-{
+bool vmmngr_allocat_page(pt_entry* pte) {
+	void* phy_addr = pmmngr_alloc_block();
+	if (!phy_addr)
+		return false;
+	pte_add_attrib(pte, I86_PTE_PRESENT);
+	pte_set_frame(pte, (uint32_t)phy_addr);
+	return true;
 }
 
-void vmmngr_free_page(pt_entry* pte)
-{
+void vmmngr_free_page(pt_entry* pte) {
+
 }
