@@ -62,8 +62,10 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 	pte_set_frame(page, (uint32_t)paddr);
 }
 
+// Allocate page 
 bool vmmngr_allocate_page(pt_entry* pte) {
-	void* phy_addr = pmmngr_alloc_block();
+	// Allocate block on physical memory and connect it to the new page table
+	void* phy_addr = pmmngr_alloc_block();				
 	if (!phy_addr)
 		return false;
 	pte_add_attrib(pte, I86_PTE_PRESENT);
@@ -71,9 +73,13 @@ bool vmmngr_allocate_page(pt_entry* pte) {
 	return true;
 }
 
+// Free page
 void vmmngr_free_page(pt_entry* pte) {
+	// Get the physical memory of the page and free the block 
 	void* phy_addr = (void*)pte_get_addr(pte);
 	if (phy_addr)
 		pmmngr_free_block(phy_addr);
 	pte_del_attrib(pte, I86_PTE_PRESENT);
 }
+
+
