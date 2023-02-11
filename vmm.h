@@ -43,4 +43,7 @@ bool vmmngr_allocate_page(pt_entry* pte);
 // Free page
 void vmmngr_free_page(pt_entry* pte);
 
+// flush tlb
+void vmmngr_flush_tlb(virtual_addr addr);
+
 #endif

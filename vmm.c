@@ -82,4 +82,10 @@ void vmmngr_free_page(pt_entry* pte) {
 	pte_del_attrib(pte, I86_PTE_PRESENT);
 }
 
+// Flush the tlb
+void vmmngr_flush_tlb(virtual_addr addr)
+{
+	__asm__ __voltile__("cli\n" "invlpg %0\n" "sti" :: "r"(addr));
+}
+
 
