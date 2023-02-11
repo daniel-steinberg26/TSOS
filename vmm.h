@@ -37,7 +37,7 @@ bool vmmngr_switch_pdirectory(pdirectory* pd);
 // Maps a page - a physical address to a virtual address
 void vmmngr_map_page(void* paddr, void* vaddr);
 
-void vmmngr_allocat_page(pt_entry* pte);
+bool vmmngr_allocat_page(pt_entry* pte);
 void vmmngr_free_page(pt_entry* pte);
 
 #endif
