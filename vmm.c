@@ -62,7 +62,7 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 	pte_set_frame(page, (uint32_t)paddr);
 }
 
-bool vmmngr_allocat_page(pt_entry* pte) {
+bool vmmngr_allocate_page(pt_entry* pte) {
 	void* phy_addr = pmmngr_alloc_block();
 	if (!phy_addr)
 		return false;
