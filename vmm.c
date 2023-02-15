@@ -109,21 +109,17 @@ void vmmngr_initialize() {
 	// first 4mb have to be identity mapped
 	for (int i = 0, frame = 0; i < ENTRIES; i++, frame += PAGE_SIZE) {
 		// create page with every frame address
-		pt_entry page = 0;
-		pte_add_attrib(&page, I86_PTE_PRESENT);
-		pte_set_frame(&page, frame);
-		// add the page to the page table
-		ident_map_table->entries[i] = page;
+		pt_entry* page = &ident_map_table->entries[i];
+		pte_add_attrib(page, I86_PTE_PRESENT);
+		pte_set_frame(page, frame);
 	}
 
 	// map 1mb physical address to 3GB virtual
 	for (int i = 0, frame = KERNEL_PHYS_ADDR, virtual_addr = KERNEL_VIRT_ADDR; i < ENTRIES; i++, frame += PAGE_SIZE, virtual_addr += PAGE_SIZE) {
 		// create page with every frame address
-		pt_entry page = 0;
-		pte_add_attrib(&page, I86_PTE_PRESENT);
-		pte_set_frame(&page, frame);
-		// add the page to the page table
-		kernel_table->entries[PAGE_TABLE_INDEX(virtual_addr)] = page;
+		pt_entry* page = &kernel_table->entries[PAGE_TABLE_INDEX(virtual_addr)];
+		pte_add_attrib(page, I86_PTE_PRESENT);
+		pte_set_frame(page, frame);
 	}
 
 	// create default pdirectory table
