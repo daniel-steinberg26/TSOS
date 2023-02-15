@@ -18,13 +18,13 @@
 
 typedef uint32_t virtual_addr;
 
-struct ptable {
+typedef struct ptable {
 	pt_entry entries[ENTRIES];
-} typedef ptable;
+} ptable;
 
-struct pdirectory {
+typedef struct pdirectory {
 	pd_entry entries[ENTRIES];
-} typedef pdirectory;
+} pdirectory;
 
 // Gets a pointer to the pte of the virtual address parameter
 pt_entry* get_pte(ptable* pt, virtual_addr addr);
