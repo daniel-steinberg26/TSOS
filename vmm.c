@@ -76,7 +76,7 @@ bool vmmngr_allocate_page(pt_entry* pte) {
 // Free page
 void vmmngr_free_page(pt_entry* pte) {
 	// Get the physical memory of the page and free the block 
-	void* phy_addr = (void*)pte_get_addr(pte);
+	void* phy_addr = (void*)pte_get_addr(*pte);
 	if (phy_addr)
 		pmmngr_free_block(phy_addr);
 	pte_del_attrib(pte, I86_PTE_PRESENT);
