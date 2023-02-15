@@ -5,6 +5,7 @@
 #include "pde.h"
 #include "pte.h"
 #include "pmm.h"
+#include "screenDriver.h"
 
 
 #define ENTRIES 1024
@@ -45,5 +46,8 @@ void vmmngr_free_page(pt_entry* pte);
 
 // flush tlb
 void vmmngr_flush_tlb(virtual_addr addr);
+
+// initialize the vmm manager
+void vmmngr_initialize();
 
 #endif

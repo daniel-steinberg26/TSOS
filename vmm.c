@@ -83,9 +83,66 @@ void vmmngr_free_page(pt_entry* pte) {
 }
 
 // Flush the tlb
-void vmmngr_flush_tlb(virtual_addr addr)
-{
-	__asm__ __voltile__("cli\n" "invlpg %0\n" "sti" :: "r"(addr));
+void vmmngr_flush_tlb(virtual_addr addr) {
+	__asm__ __volatile__("cli\n" "invlpg (%0)\n" "sti" :: "r"((uint32_t)addr) : "memory");
+}
+
+// Initialize vmm manager
+void vmmngr_initialize() {	
+	ptable* ident_map_table = (ptable*)pmmngr_alloc_block();
+	if (!ident_map_table->entries[0])
+		return;
+
+	ptable* kernel_table = (ptable*)pmmngr_alloc_block();
+	if (!kernel_table)
+		return;
+
+	// clear page table
+	memset(ident_map_table, 0, sizeof(ident_map_table));
+
+	// first 4mb of have to be identity mapped
+	for (int i = 0, frame = 0; i < 1024; i++, frame += 4096) {
+		// create page with every frame address
+		pt_entry page = 0;
+		pte_add_attrib(&page, I86_PTE_PRESENT);
+		pte_set_frame(&page, frame);
+		// add the page to the page table
+		ident_map_table->entries[i] = page;
+	}
+
+	// map 1mb physical address to 3GB virtual
+	for (int i = 0, frame = 0x100000, virtual_addr = 0xc0000000; i < 1024; i++, frame += 4096, virtual_addr += 4096) {
+		// create page with every frame address
+		pt_entry page = 0;
+		pte_add_attrib(&page, I86_PTE_PRESENT);
+		pte_set_frame(&page, frame);
+		// add the page to the page table
+		kernel_table->entries[PAGE_TABLE_INDEX(virtual_addr)] = page;
+	}
+
+	// create default pdirectory table
+	pdirectory* dir = (pdirectory*)pmmngr_alloc_blocks(3);
+	if (!dir)
+		return;
+	memset(dir, 0, sizeof(dir));
+	
+	// Add the kernel entry to the directory table
+	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0xc0000000)];
+	pde_set_frame(kernel_entry, (uint32_t)kernel_table);
+	pde_add_attrib(kernel_entry, I86_PDE_PRESENT);
+	pde_add_attrib(kernel_entry, I86_PDE_WRITABLE);
+	
+	// Add the identity map page table to the directory table
+	pd_entry* first_phys_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0x0)];
+	pde_set_frame(first_phys_entry, (uint32_t)ident_map_table);
+	pde_add_attrib(first_phys_entry, I86_PDE_PRESENT);
+	pde_add_attrib(first_phys_entry, I86_PDE_WRITABLE);
+	
+	// switch page directory
+	vmmngr_switch_pdirectory(dir);
+	
+	// Enable paging
+	__asm__ __volatile__("mov %%cr0, %%eax\n" "or $0x80000000, %%eax\n" "mov %%eax, %%cr0" :::);
 }
 
 
