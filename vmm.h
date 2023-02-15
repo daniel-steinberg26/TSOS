@@ -16,6 +16,9 @@
 
 #define PAGE_SIZE 4096				// 4KB
 
+#define KERNEL_PHYS_ADDR 0x100000
+#define KERNEL_VIRT_ADDR 0xC0000000
+
 typedef uint32_t virtual_addr;
 
 typedef struct ptable {

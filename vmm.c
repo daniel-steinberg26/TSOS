@@ -107,7 +107,7 @@ void vmmngr_initialize() {
 	memset(ident_map_table, 0, sizeof(ident_map_table));
 
 	// first 4mb have to be identity mapped
-	for (int i = 0, frame = 0; i < 1024; i++, frame += 4096) {
+	for (int i = 0, frame = 0; i < ENTRIES; i++, frame += PAGE_SIZE) {
 		// create page with every frame address
 		pt_entry page = 0;
 		pte_add_attrib(&page, I86_PTE_PRESENT);
@@ -117,7 +117,7 @@ void vmmngr_initialize() {
 	}
 
 	// map 1mb physical address to 3GB virtual
-	for (int i = 0, frame = 0x100000, virtual_addr = 0xc0000000; i < 1024; i++, frame += 4096, virtual_addr += 4096) {
+	for (int i = 0, frame = KERNEL_PHYS_ADDR, virtual_addr = KERNEL_VIRT_ADDR; i < ENTRIES; i++, frame += PAGE_SIZE, virtual_addr += PAGE_SIZE) {
 		// create page with every frame address
 		pt_entry page = 0;
 		pte_add_attrib(&page, I86_PTE_PRESENT);
@@ -133,7 +133,7 @@ void vmmngr_initialize() {
 	memset(dir, 0, sizeof(dir));
 	
 	// add the kernel entry to the directory table
-	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0xc0000000)];
+	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(KERNEL_VIRT_ADDR)];
 	pde_set_frame(kernel_entry, (uint32_t)kernel_table);
 	pde_add_attrib(kernel_entry, I86_PDE_PRESENT);
 	pde_add_attrib(kernel_entry, I86_PDE_WRITABLE);
