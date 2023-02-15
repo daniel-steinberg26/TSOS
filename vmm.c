@@ -12,6 +12,7 @@ pt_entry* get_pte(ptable* pt, virtual_addr addr) {
 	return NULL;
 }
 
+// Gets a pointer to the pde of the virtual address parameter
 pd_entry* get_pde(pdirectory* pd, virtual_addr addr) {
 
 	if (pd)
@@ -47,7 +48,7 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 
 		memset(pt, 0, sizeof(ptable));					// clear it
 		
-		// Add the table to the current directory
+		// add the table to the current directory
 		pd_entry* pd = &_cur_directory->entries[pd_index];
 		pde_add_attrib(pd, I86_PDE_PRESENT);
 		pde_add_attrib(pd, I86_PDE_WRITABLE);
@@ -55,40 +56,45 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 	}
 	ptable* pt = (ptable*)pde_get_addr(*dir);			// get the table
 
-	// Add the page to the table
+	// add the page to the table
 	uint32_t pt_index = PAGE_TABLE_INDEX((uint32_t)vaddr);
 	pt_entry* page = &pt->entries[pt_index];
 	pte_add_attrib(page, I86_PTE_PRESENT);
 	pte_set_frame(page, (uint32_t)paddr);
 }
 
-// Allocate page 
+// Allocates a page and returns if succeeded
 bool vmmngr_allocate_page(pt_entry* pte) {
-	// Allocate block on physical memory and connect it to the new page table
-	void* phy_addr = pmmngr_alloc_block();				
+
+	// allocate a block on physical memory and connect it to the new page table
+	void* phy_addr = pmmngr_alloc_block();
+
 	if (!phy_addr)
 		return false;
+
 	pte_add_attrib(pte, I86_PTE_PRESENT);
 	pte_set_frame(pte, (uint32_t)phy_addr);
 	return true;
 }
 
-// Free page
+// Releases a page
 void vmmngr_free_page(pt_entry* pte) {
-	// Get the physical memory of the page and free the block 
+
+	// get the physical memory of the page and free the block 
 	void* phy_addr = (void*)pte_get_addr(*pte);
 	if (phy_addr)
 		pmmngr_free_block(phy_addr);
 	pte_del_attrib(pte, I86_PTE_PRESENT);
 }
 
-// Flush the tlb
+// Flushes the tlb
 void vmmngr_flush_tlb(virtual_addr addr) {
 	__asm__ __volatile__("cli\n" "invlpg (%0)\n" "sti" :: "r"((uint32_t)addr) : "memory");
 }
 
-// Initialize vmm manager
+// Initializes the vmm
 void vmmngr_initialize() {	
+
 	ptable* ident_map_table = (ptable*)pmmngr_alloc_block();
 	if (!ident_map_table->entries[0])
 		return;
@@ -100,7 +106,7 @@ void vmmngr_initialize() {
 	// clear page table
 	memset(ident_map_table, 0, sizeof(ident_map_table));
 
-	// first 4mb of have to be identity mapped
+	// first 4mb have to be identity mapped
 	for (int i = 0, frame = 0; i < 1024; i++, frame += 4096) {
 		// create page with every frame address
 		pt_entry page = 0;
@@ -126,13 +132,13 @@ void vmmngr_initialize() {
 		return;
 	memset(dir, 0, sizeof(dir));
 	
-	// Add the kernel entry to the directory table
+	// add the kernel entry to the directory table
 	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0xc0000000)];
 	pde_set_frame(kernel_entry, (uint32_t)kernel_table);
 	pde_add_attrib(kernel_entry, I86_PDE_PRESENT);
 	pde_add_attrib(kernel_entry, I86_PDE_WRITABLE);
 	
-	// Add the identity map page table to the directory table
+	// add the identity map page table to the directory table
 	pd_entry* first_phys_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0x0)];
 	pde_set_frame(first_phys_entry, (uint32_t)ident_map_table);
 	pde_add_attrib(first_phys_entry, I86_PDE_PRESENT);
@@ -141,8 +147,6 @@ void vmmngr_initialize() {
 	// switch page directory
 	vmmngr_switch_pdirectory(dir);
 	
-	// Enable paging
+	// enable paging
 	__asm__ __volatile__("mov %%cr0, %%eax\n" "or $0x80000000, %%eax\n" "mov %%eax, %%cr0" :::);
 }
-
-

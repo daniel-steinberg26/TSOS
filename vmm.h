@@ -38,16 +38,16 @@ bool vmmngr_switch_pdirectory(pdirectory* pd);
 // Maps a page - a physical address to a virtual address
 void vmmngr_map_page(void* paddr, void* vaddr);
 
-// Allocate page and return true if the the page allocated successfully 
+// Allocates a page and returns if succeeded
 bool vmmngr_allocate_page(pt_entry* pte);
 
-// Free page
+// Releases a page
 void vmmngr_free_page(pt_entry* pte);
 
-// flush tlb
+// Flushes the tlb
 void vmmngr_flush_tlb(virtual_addr addr);
 
-// initialize the vmm manager
+// Initializes the vmm
 void vmmngr_initialize();
 
 #endif
