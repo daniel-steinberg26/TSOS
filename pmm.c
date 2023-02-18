@@ -15,7 +15,7 @@ static void map_unset(uint32_t bit) {
 
 // Checks and returns if a block is allocated by checking if its bit in the pmm bit blocks map is 1
 static bool map_test(uint32_t bit) {
-	return _pmmngr_blocks_map[bit / FOUR_BYTES] &= (1 << (bit % FOUR_BYTES));
+	return _pmmngr_blocks_map[bit / FOUR_BYTES] & (1 << (bit % FOUR_BYTES));
 }
 
 // Returns the first free block in the memory
