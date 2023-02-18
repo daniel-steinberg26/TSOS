@@ -26,7 +26,7 @@ static int32_t map_first_free() {
 
 		for (uint32_t j = 0; j < FOUR_BYTES; j++) {
 
-			if (!map_test(i * FOUR_BYTES) + j)
+			if (!map_test(i * FOUR_BYTES + j))
 				return (i * FOUR_BYTES) + j;
 		}
 	}
@@ -50,7 +50,7 @@ static int32_t map_first_free_sequence(size_t size) {
 			if (size_counter == size)
 				return first_bit;
 
-			if (!map_test(i * FOUR_BYTES) + j) {
+			if (!map_test(i * FOUR_BYTES + j)) {
 				size_counter++;
 				if (size_counter == 1)
 					first_bit = (i * FOUR_BYTES) + j;
