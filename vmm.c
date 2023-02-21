@@ -103,8 +103,9 @@ void vmmngr_initialize() {
 	if (!kernel_table)
 		return;
 
-	// clear page table
-	memset(ident_map_table, 0, sizeof(ident_map_table));
+	// clear page tables
+	memset(ident_map_table, 0, sizeof(ptable));
+	memset(kernel_table, 0, sizeof(ptable));
 
 	// first 4mb have to be identity mapped
 	for (int i = 0, frame = 0; i < ENTRIES; i++, frame += PAGE_SIZE) {
@@ -126,7 +127,7 @@ void vmmngr_initialize() {
 	pdirectory* dir = (pdirectory*)pmmngr_alloc_blocks(3);
 	if (!dir)
 		return;
-	memset(dir, 0, sizeof(dir));
+	memset(dir, 0, sizeof(pdirectory));
 	
 	// add the kernel entry to the directory table
 	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(KERNEL_VIRT_ADDR)];
@@ -139,10 +140,10 @@ void vmmngr_initialize() {
 	pde_set_frame(first_phys_entry, (uint32_t)ident_map_table);
 	pde_add_attrib(first_phys_entry, I86_PDE_PRESENT);
 	pde_add_attrib(first_phys_entry, I86_PDE_WRITABLE);
-	
+
 	// switch page directory
 	vmmngr_switch_pdirectory(dir);
-	
+
 	// enable paging
 	__asm__ __volatile__("mov %%cr0, %%eax\n" "or $0x80000000, %%eax\n" "mov %%eax, %%cr0" :::);
 }
