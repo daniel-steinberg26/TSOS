@@ -132,7 +132,7 @@ void vmmngr_initialize() {
 	// this is the first virtual address after the kernel
 	table_addr = (virtual_addr)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR);
 
-	for (frame = 0; frame < 3 * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
+	for (frame = 0; frame < INITIAL_TABLES * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
 		page = &kernel_table->entries[PAGE_TABLE_INDEX(table_addr)];
 		pte_add_attrib(page, I86_PTE_PRESENT);
 		pte_set_frame(page, frame);

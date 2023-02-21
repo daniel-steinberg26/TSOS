@@ -19,6 +19,8 @@
 #define KERNEL_PHYS_ADDR 0x100000
 #define KERNEL_VIRT_ADDR 0xC0000000
 
+#define INITIAL_TABLES 3
+
 typedef uint32_t virtual_addr;
 
 typedef struct ptable {
