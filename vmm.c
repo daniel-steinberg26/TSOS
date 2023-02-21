@@ -47,7 +47,7 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 			return;
 
 		memset(pt, 0, sizeof(ptable));					// clear it
-		
+
 		// add the table to the current directory
 		pd_entry* pd = &_cur_directory->entries[pd_index];
 		pde_add_attrib(pd, I86_PDE_PRESENT);
@@ -93,7 +93,13 @@ void vmmngr_flush_tlb(virtual_addr addr) {
 }
 
 // Initializes the vmm
-void vmmngr_initialize() {	
+void vmmngr_initialize() {
+
+	int i = 0;
+	unsigned int frame = 0;
+	pt_entry* page = NULL;
+	virtual_addr virt_addr = 0;
+	virtual_addr table_addr = 0;
 
 	ptable* ident_map_table = (ptable*)pmmngr_alloc_block();
 	if (!ident_map_table->entries[0])
@@ -108,7 +114,7 @@ void vmmngr_initialize() {
 	memset(kernel_table, 0, sizeof(ptable));
 
 	// first 4mb have to be identity mapped
-	for (int i = 0, frame = 0; i < ENTRIES; i++, frame += PAGE_SIZE) {
+	for (i = 0, frame = 0; i < ENTRIES; i++, frame += PAGE_SIZE) {
 		// create page with every frame address
 		pt_entry* page = &ident_map_table->entries[i];
 		pte_add_attrib(page, I86_PTE_PRESENT);
@@ -116,25 +122,25 @@ void vmmngr_initialize() {
 	}
 
 	// map 1mb physical address to 3GB virtual
-	for (int i = 0, frame = KERNEL_PHYS_ADDR, virtual_addr = KERNEL_VIRT_ADDR; i < ENTRIES; i++, frame += PAGE_SIZE, virtual_addr += PAGE_SIZE) {
+	for (i = 0, frame = KERNEL_PHYS_ADDR, virt_addr = KERNEL_VIRT_ADDR; i < ENTRIES; i++, frame += PAGE_SIZE, virt_addr += PAGE_SIZE) {
 		// create page with every frame address
-		pt_entry* page = &kernel_table->entries[PAGE_TABLE_INDEX(virtual_addr)];
+		pt_entry* page = &kernel_table->entries[PAGE_TABLE_INDEX(virt_addr)];
 		pte_add_attrib(page, I86_PTE_PRESENT);
 		pte_set_frame(page, frame);
 	}
 
 	// create default pdirectory table
-	pdirectory* dir = (pdirectory*)pmmngr_alloc_blocks(3);
+	pdirectory* dir = (pdirectory*)pmmngr_alloc_block();
 	if (!dir)
 		return;
 	memset(dir, 0, sizeof(pdirectory));
-	
+
 	// add the kernel entry to the directory table
 	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(KERNEL_VIRT_ADDR)];
 	pde_set_frame(kernel_entry, (uint32_t)kernel_table);
 	pde_add_attrib(kernel_entry, I86_PDE_PRESENT);
 	pde_add_attrib(kernel_entry, I86_PDE_WRITABLE);
-	
+
 	// add the identity map page table to the directory table
 	pd_entry* first_phys_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0x0)];
 	pde_set_frame(first_phys_entry, (uint32_t)ident_map_table);
