@@ -9,3 +9,11 @@ void* memset(void* addr, uint8_t val, size_t size) {
 
 	return addr;
 }
+
+// Returns the strings length
+size_t strlen(const char* str) {
+	
+	size_t len = 0;
+	for (; str[len] != 0; len++) {} // count each char till reaching a NULL terminator
+	return len;
+}
