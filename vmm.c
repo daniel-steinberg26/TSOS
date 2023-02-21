@@ -152,4 +152,12 @@ void vmmngr_initialize() {
 
 	// enable paging
 	__asm__ __volatile__("mov %%cr0, %%eax\n" "or $0x80000000, %%eax\n" "mov %%eax, %%cr0" :::);
+
+	// jump to new kernel location
+	void* address = (void*)((&& lable) + KERNEL_VIRT_ADDR - KERNEL_PHYS_ADDR);
+
+	goto* address;
+
+lable:
+	printf("%x", 0);
 }
