@@ -47,7 +47,7 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 			return;
 
 		memset(pt, 0, sizeof(ptable));					// clear it
-
+		
 		// add the table to the current directory
 		pd_entry* pd = &_cur_directory->entries[pd_index];
 		pde_add_attrib(pd, I86_PDE_PRESENT);
@@ -93,8 +93,8 @@ void vmmngr_flush_tlb(virtual_addr addr) {
 }
 
 // Initializes the vmm
-void vmmngr_initialize() {
-
+void vmmngr_initialize() {	
+	
 	int i = 0;
 	unsigned int frame = 0;
 	pt_entry* page = NULL;
@@ -129,18 +129,27 @@ void vmmngr_initialize() {
 		pte_set_frame(page, frame);
 	}
 
+	// this is the first virtual address after the kernel
+	table_addr = (virtual_addr)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR);
+
+	for (frame = 0; frame < 3 * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
+		page = &kernel_table->entries[PAGE_TABLE_INDEX(table_addr)];
+		pte_add_attrib(page, I86_PTE_PRESENT);
+		pte_set_frame(page, frame);
+	}
+
 	// create default pdirectory table
 	pdirectory* dir = (pdirectory*)pmmngr_alloc_block();
 	if (!dir)
 		return;
 	memset(dir, 0, sizeof(pdirectory));
-
+	
 	// add the kernel entry to the directory table
 	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(KERNEL_VIRT_ADDR)];
 	pde_set_frame(kernel_entry, (uint32_t)kernel_table);
 	pde_add_attrib(kernel_entry, I86_PDE_PRESENT);
 	pde_add_attrib(kernel_entry, I86_PDE_WRITABLE);
-
+	
 	// add the identity map page table to the directory table
 	pd_entry* first_phys_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0x0)];
 	pde_set_frame(first_phys_entry, (uint32_t)ident_map_table);
@@ -149,6 +158,9 @@ void vmmngr_initialize() {
 
 	// switch page directory
 	vmmngr_switch_pdirectory(dir);
+	
+	// assign the virtual address only to _cur_directory 
+	_cur_directory = (pdirectory*)table_addr;
 
 	// enable paging
 	__asm__ __volatile__("mov %%cr0, %%eax\n" "or $0x80000000, %%eax\n" "mov %%eax, %%cr0" :::);
@@ -160,4 +172,9 @@ void vmmngr_initialize() {
 
 lable:
 	printf("%x", 0);
+
+	// free first 4mb
+	for (i = 0; i < ENTRIES; i++) {
+		vmmngr_free_page(&ident_map_table->entries[i]);
+	}
 }
