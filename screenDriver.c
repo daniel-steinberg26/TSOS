@@ -15,6 +15,19 @@ void clean_screen() {
 	move_cursor(0, 0);
 }
 
+// Puts the char (c) in 'color' in the current location of the cursor
+void put_char(const uint8_t color, unsigned char c) {
+
+	if (c == '\n') {
+		move_cursor(0, _cursor_y + 1);
+	}
+	else if ((int)_cur_pos_addr != SCREEN_END) {
+		*_cur_pos_addr = (uint16_t)color << 8 | c;
+		_cur_pos_addr += CELL_SIZE;
+		move_cursor((_cursor_x + 1) % MAX_COLS, _cursor_y + (_cursor_x / MAX_COLS));
+	}
+}
+
 // prints a string with color
 void print_string(const uint8_t color, const char* string) {
 

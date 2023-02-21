@@ -17,6 +17,9 @@
 // cleans the screen
 void clean_screen();
 
+// Puts the char (c) in 'color' in the current location of the cursor
+void put_char(const uint8_t color, unsigned char c);
+
 // prints a string with color
 void print_string(const uint8_t color, const char* string);
 
