@@ -53,3 +53,90 @@ void move_cursor(uint32_t x, uint32_t y) {
 	__asm__ __volatile__("mov $0x3D4, %%dx\n" "mov $0xE, %%al\n" "outb %%al, %%dx":::);
 	__asm__ __volatile__("mov $0x3D5, %%dx\n" "mov %0, %%al\n" "outb %%al, %%dx":: "r"((uint8_t)((pos >> 8) & 0xFF)));
 }
+
+// Prints a string (and other values) in the current location of the cursor
+void printf(const char* str, ...)
+{
+	va_list args;
+
+	va_start(args, str);
+
+	for (size_t i = 0; i < strlen(str); i++) {
+
+		switch (str[i]) {
+		
+		// possibly a parameter / variable to print
+		case '%':
+
+			switch (str[i + 1]) {
+			
+			// char
+			case 'c':
+				put_char(WHITE, va_arg(args, int));
+				i++;
+				break;
+
+			// string
+			case 's':
+				print_string(WHITE, (const char*)va_arg(args, char*));
+				i++;
+				break;
+
+			// integer
+			case 'd':
+			case 'i':
+				int dnum = va_arg(args, int);
+
+				// if the number is negativ
+				if (dnum < 0)
+					put_char(WHITE, '-');
+
+				print_string(WHITE, (const char*)itoa(dnum, DEC));
+				i++;
+				break;
+
+			// unsigned integer
+			case 'u':
+				print_string(WHITE, (const char*)itoa(va_arg(args, unsigned int), DEC));
+				i++;
+				break;
+			
+			// hex display (unsigned)
+			case 'X':
+			case 'x':
+				print_string(WHITE, "0x");
+				print_string(WHITE, (const char*)itoa(va_arg(args, unsigned int), HEX));
+				i++;
+				break;
+
+			// float
+			case 'f':
+				double fnum = va_arg(args, double);
+
+				// if the number is negativ
+				if (fnum < 0)
+					put_char(WHITE, '-');
+
+				// print the digits to the left of the decimal point
+				print_string(WHITE, (const char*)itoa((int)fnum, DEC));
+
+				put_char(WHITE, '.');
+
+				// print the digits to the right of the decimal point
+				print_string(WHITE, (const char*)itoa((int)((fnum - (int)fnum) * FLOAT_DIGITS), DEC));
+				i++;
+				break;
+			
+			// it was just a regular precentage sign
+			default:
+				put_char(WHITE, str[i]);
+			}
+			break;
+
+		// regular char
+		default:
+			put_char(WHITE, str[i]);
+		}
+	}
+	va_end(args);
+}
