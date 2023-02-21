@@ -9,33 +9,3 @@ void* memset(void* addr, uint8_t val, size_t size) {
 
 	return addr;
 }
-
-// Returns the strings length
-size_t strlen(const char* str) {
-	
-	size_t len = 0;
-	for (; str[len] != 0; len++) {} // count each char till reaching a NULL terminator
-	return len;
-}
-
-// Converts int to string
-char* itoa(unsigned int value, size_t base) {
-
-	static char buf[SIZE] = { 0 };
-	size_t i = 0;
-
-	// if the value is zero just return "0"
-	if (value == 0)
-		return "0";
-
-	// can't convert from bases bigger than 16 / hexadecimal
-	if (base > HEX)
-		return NULL;
-
-	// for each digit put its equivalent char in the string (from less significant to more)
-	for (i = SIZE - 2; value > 0; i--, value /= base) {
-		buf[i] = "0123456789ABCDEF"[value % base];
-	}
-
-	return &buf[i+1];
-}
