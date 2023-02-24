@@ -58,4 +58,7 @@ int i86_idt_initialize(uint16_t code_selector);
 // This function handles all the exceptions
 void exception_handler(int exception);
 
+// Install first 32 isr
+void install_isr();
+
 #endif
