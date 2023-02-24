@@ -73,3 +73,35 @@ int i86_idt_initialize(uint16_t code_selector) {
     idt_install();
     return 0;
 }
+
+// Handle exception
+void exception_handler(int exception)
+{
+    char* exceptions[] = {
+        "Divide by 0",
+        "Debug fault",
+        "Nmi trap",
+        "Break point trap",
+        "Overflow exception",
+        "bounds check fault",
+        "Invalid opcode",
+        "Device is not available",
+        "Double fault",
+        "Invalid TSS",
+        "Coprocessor segment overrun",
+        "Segment not present",
+        "Stack fault",
+        "General protection fault",
+        "Page fault",
+        "Unkown interrupt - reserved",
+        "FPU fault",
+        "Alignment check",
+        "Machine check",
+        "SIMD FPU fault"
+    };
+
+    if (exception > 20) { return; } // exception 21 - 32 are reserved
+
+    printf("%s", exceptions[exception]);
+    for (;;) {}
+}

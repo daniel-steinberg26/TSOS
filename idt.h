@@ -55,4 +55,7 @@ int i86_install_ir(uint32_t i, uint8_t flags, uint16_t selector, uint32_t irq);
 // Initializes idt
 int i86_idt_initialize(uint16_t code_selector);
 
+// This function handles all the exceptions
+void exception_handler(int exception);
+
 #endif
