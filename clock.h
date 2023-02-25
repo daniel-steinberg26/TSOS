@@ -36,5 +36,14 @@ enum CMOS_REGISTERS_OFFSETS {
 		STATUS_REG_B = 0X0B,
 };
 
+typedef struct cmos_time_registers {
+	uint8_t seconds;
+	uint8_t minutes;
+	uint8_t hour;
+	uint8_t day;
+	uint8_t month;
+	uint32_t year;
+} cmos_time;
+
 
 #endif
