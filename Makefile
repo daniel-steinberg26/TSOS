@@ -20,8 +20,8 @@ boot0.bin : boot0.asm
 boot1.bin : boot1.asm
 		nasm -f bin boot1.asm -o boot1.bin	
 
-kernel.bin : initial_kernel.o kernel.o gdt.o isr.o idt.o utils.o pmm.o screenDriver.o pte.o pde.o vmm.o
-		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o isr.o pmm.o screenDriver.o pte.o pde.o vmm.o -lgcc
+kernel.bin : initial_kernel.o kernel.o gdt.o isr.o idt.o utils.o pmm.o screenDriver.o pte.o pde.o vmm.o hal.o clock.o
+		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o isr.o pmm.o screenDriver.o pte.o pde.o vmm.o hal.o clock.o -lgcc
 
 kernel.o : kernel.c
 		i686-elf-gcc -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
@@ -49,6 +49,12 @@ screenDriver.o : screenDriver.c
 
 vmm.o : vmm.c
 		i686-elf-gcc -c vmm.c -o vmm.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+hal.o : hal.c
+		i686-elf-gcc -c hal.c -o hal.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+clock.o : clock.c
+		i686-elf-gcc -c clock.c -o clock.o -std=gnu99 -ffreestanding -Wall -Wextra
 
 initial_kernel.o : initial_kernel.asm
 		nasm initial_kernel.asm -f elf32 -o initial_kernel.o
