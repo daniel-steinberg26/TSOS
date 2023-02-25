@@ -45,5 +45,37 @@ typedef struct cmos_time_registers {
 	uint32_t year;
 } cmos_time;
 
+// Get the value of a rtc register (the input is its offset)
+uint8_t get_rtc_register(enum CMOS_REGISTERS_OFFSETS reg);
+
+// Set the value of a rtc register (the input is its offset)
+void set_rtc_register(enum CMOS_REGISTERS_OFFSETS reg, uint8_t value);
+
+// Check if the cmos is currently updating
+bool get_update_in_progress_flag();
+
+// Initialize the clock
+void initialize_clock();
+
+// The clock's handler
+void rtc_handler(uint32_t* stack);
+
+// Get the values of the rtc's time registers
+cmos_time rtc_get_time();
+
+// Gets the current time
+cmos_time read_rtc();
+
+// Converts cmos_time to string in format dd:mm:yyyy
+char* dtoa(cmos_time date);
+
+// Converts cmos_time to string in format hh:mm:ss
+char* ttoa(cmos_time time);
+
+// First call starts the timer the second returns how much time has passed
+uint32_t timer();
+
+// Waits 'time' miliseconds
+void wait(uint32_t ms);
 
 #endif
