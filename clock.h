@@ -5,7 +5,7 @@
 #include "idt.h"
 
 
-#define BCD_TO_BINARY(bcd) ((bcd / 1.6) + (bcd & 0xF))
+#define BCD_TO_BINARY(bcd) ((bcd / 16 * 10) + (bcd & 0xF))
 #define HERTZ(ms) (1024 * (ms / 1000.0))
 
 #define HOUR_FORMAT_24_FLAG 0x02
