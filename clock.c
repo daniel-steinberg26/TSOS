@@ -151,20 +151,10 @@ uint32_t timer() {
 // Waits 'time' miliseconds
 void wait(uint32_t ms) {
 
-	printf("start\n");
-	printf("%d\n", _time_counter);
-	int t = 0;
 	if (!ms)
 		return;
 
 	uint32_t cur = _time_counter;
-	while (cur + HERTZ(ms) > _time_counter) {
-		if (t < 6) {
-			t++;
-			printf("%d\n", _time_counter);
-		}
-	}
 
-	printf("end\n");
-	printf("%d\n", _time_counter);
+	while (cur + HERTZ(ms) > _time_counter) {}
 }
