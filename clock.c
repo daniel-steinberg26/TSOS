@@ -26,7 +26,7 @@ void initialize_clock() {
 	// set intterupt 40, the one that is called when IRQ8 is triggered, to be rtc_handler
 	i86_install_ir(40, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT,
 		0x08, (uint32_t)&rtc_handler);
-	
+
 	// turning on IRQ8
 	cli();
 	uint8_t reg_b = get_rtc_register(0x8B);
@@ -38,7 +38,7 @@ void initialize_clock() {
 void rtc_handler(uint32_t* stack) {
 
 	//stack = stack;		// warning
-
+	
 	_time_counter++;
 
 	get_rtc_register(0xC);	// to make sure the next IRQ8 will happen
@@ -51,7 +51,7 @@ cmos_time rtc_get_time()
 
 	time.seconds = get_rtc_register(SECONDS);
 	time.minutes = get_rtc_register(MINUTES);
-	time.hour = (get_rtc_register(hour) + 2) % 24;
+	time.hour = (get_rtc_register(hour) + 2) % 0x24;
 	time.day = get_rtc_register(DAY_OF_MONTH);
 	time.month = get_rtc_register(MONTH);
 	time.year = get_rtc_register(YEAR);
