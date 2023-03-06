@@ -2,6 +2,8 @@
 
 static uint32_t _time_counter = 0;
 
+extern void irq_rtc();
+
 // Get the value of a rtc register (the input is its offset)
 uint8_t get_rtc_register(enum CMOS_REGISTERS_OFFSETS reg) {
 	outportb(CMOS_REGISTERS, reg);
@@ -25,7 +27,7 @@ void initialize_clock() {
 
 	// set intterupt 40, the one that is called when IRQ8 is triggered, to be rtc_handler
 	i86_install_ir(40, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT,
-		0x08, (uint32_t)&rtc_handler);
+		0x08, (uint32_t)irq_rtc);
 
 	// turning on IRQ8
 	cli();
@@ -35,13 +37,13 @@ void initialize_clock() {
 }
 
 // The clock's handler
-void rtc_handler(uint32_t* stack) {
+void rtc_handler() {
 
-	//stack = stack;		// warning
-	
 	_time_counter++;
 
 	get_rtc_register(0xC);	// to make sure the next IRQ8 will happen
+
+	eoi();
 }
 
 // Get the values of the rtc's time registers
