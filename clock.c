@@ -31,8 +31,8 @@ void initialize_clock() {
 
 	// turning on IRQ8
 	cli();
-	uint8_t reg_b = get_rtc_register(0x8B);
-	set_rtc_register(0x8B, reg_b | 0x40);
+	uint8_t reg_b = get_rtc_register(NMI_REG_B);
+	set_rtc_register(NMI_REG_B, reg_b | 0x40);
 	sti();
 }
 
@@ -41,7 +41,7 @@ void rtc_handler() {
 
 	_time_counter++;
 
-	get_rtc_register(0xC);	// to make sure the next IRQ8 will happen
+	get_rtc_register(REG_C);	// to make sure the next IRQ8 will happen
 
 	eoi();
 }
@@ -53,7 +53,7 @@ cmos_time rtc_get_time()
 
 	time.seconds = get_rtc_register(SECONDS);
 	time.minutes = get_rtc_register(MINUTES);
-	time.hour = (get_rtc_register(hour) + 2) % 0x24;
+	time.hour = (get_rtc_register(hour) + ISRAEL_OFFSET) % 0x24;
 	time.day = get_rtc_register(DAY_OF_MONTH);
 	time.month = get_rtc_register(MONTH);
 	time.year = get_rtc_register(YEAR);
@@ -98,7 +98,7 @@ cmos_time read_rtc() {
 			rtc1.hour &= ~PM_FLAG;
 	}
 
-	rtc1.year += 2000;
+	rtc1.year += CURRENT_MILLENNIA;
 	return rtc1;
 }
 
