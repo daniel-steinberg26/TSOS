@@ -15,6 +15,9 @@
 #define DATE_STR_LEN 11
 #define TIME_STR_LEN 9
 
+#define ISRAEL_OFFSET 2
+#define CURRENT_MILLENNIA 2000
+
 
 enum CMOS_PORTS {
 
@@ -34,6 +37,8 @@ enum CMOS_REGISTERS_OFFSETS {
 		CENTURY		 = 0X32,		// 19-20
 		STATUS_REG_A = 0X0A,
 		STATUS_REG_B = 0X0B,
+		NMI_REG_B	 = 0X8B,
+		REG_C		 = 0x0C
 };
 
 typedef struct cmos_time_registers {
@@ -58,7 +63,7 @@ bool get_update_in_progress_flag();
 void initialize_clock();
 
 // The clock's handler
-void rtc_handler(uint32_t* stack);
+void rtc_handler();
 
 // Get the values of the rtc's time registers
 cmos_time rtc_get_time();
