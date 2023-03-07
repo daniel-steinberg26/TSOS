@@ -10,3 +10,9 @@ uint8_t inportb(uint16_t port)
 	__asm__ __volatile__("inb %%dx, %%al" : "=a"(ret) : "d"(port));
 	return ret;
 }
+
+void eoi() {
+
+	outportb(0x20, 0x20);
+	outportb(0xA0, 0x20);
+}
