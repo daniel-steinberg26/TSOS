@@ -65,14 +65,7 @@ static void idt_install() {
 
 // Default handler to catch unhandled system interrupts
 void i86_default_handler() {
-
-    // print error - not implemented yet
-
-    *((char*)(0xB8080)) = '@';
-    *((char*)(0xB8082)) = '@';
-    *((char*)(0xB8084)) = '@';
-
-
+    printf("ERROR");
     for (;;) {}
 }
 
