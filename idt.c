@@ -133,7 +133,7 @@ void exception_handler(int exception)
         "SIMD FPU fault"
     };
 
-    if (exception > 20) { return; } // exception 21 - 32 are reserved
+    if (exception > 20) { printf("exc: %d", exception); return; } // exception 21 - 32 are reserved
 
     printf("%s", exceptions[exception]);
     for (;;) {}
@@ -174,4 +174,25 @@ void install_isr()
     i86_install_ir(29, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)isr29);
     i86_install_ir(30, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)isr30);
     i86_install_ir(31, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)isr31);
+}
+
+// Installs 16 (hardware) interrupt requests on the IDT
+void install_irq() {
+
+    i86_install_ir(32, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq0);
+    i86_install_ir(33, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq1);
+    i86_install_ir(34, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq2);
+    i86_install_ir(35, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq3);
+    i86_install_ir(36, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq4);
+    i86_install_ir(37, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq5);
+    i86_install_ir(38, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq6);
+    i86_install_ir(39, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq7);
+    i86_install_ir(40, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq8);
+    i86_install_ir(41, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq9);
+    i86_install_ir(42, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq10);
+    i86_install_ir(43, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq11);
+    i86_install_ir(44, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq12);
+    i86_install_ir(45, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq13);
+    i86_install_ir(46, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq14);
+    i86_install_ir(47, I86_IDT_DESC_BIT_32 | I86_IDT_DESC_PRESENT, 0x8, (uint32_t)irq15);
 }

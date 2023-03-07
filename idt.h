@@ -1,7 +1,7 @@
 #ifndef IDT_H
 #define IDT_H
 
-#include "utils.h"
+#include "screenDriver.h"
 
 #define MAX_INTERRUPTS 256
 
@@ -58,7 +58,10 @@ int i86_idt_initialize(uint16_t code_selector);
 // This function handles all the exceptions
 void exception_handler(int exception);
 
-// Install first 32 isr
+// Installs 32 essential interrupt srevice routines on the IDT
 void install_isr();
+
+// Installs 16 (hardware) interrupt requests on the IDT
+void install_irq();
 
 #endif
