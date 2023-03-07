@@ -20,4 +20,7 @@ size_t strlen(const char* str);
 // Converts int to string
 char* itoa(unsigned int value, size_t base);
 
+// Copies the src string to the end of dest
+char* strcat(char* dest, const char* src);
+
 #endif

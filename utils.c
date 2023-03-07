@@ -39,3 +39,16 @@ char* itoa(unsigned int value, size_t base) {
 
 	return &buf[i+1];
 }
+
+// Copies the src string to the end of dest
+char* strcat(char* dest, const char* src) {
+
+	size_t dest_len = strlen(dest);
+	size_t src_len = strlen(src);
+
+	for (uint32_t i = 0; i < src_len; i++) {
+		dest[dest_len + i] = src[i];
+	}
+
+	return dest;
+}

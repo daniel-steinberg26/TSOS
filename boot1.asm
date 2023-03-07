@@ -85,7 +85,7 @@ stage3:
     
 load_stage3:
 
-    mov ebx, 18
+    mov ebx, 40
     mov ecx, 122h
     mov edi, 0x100000
     call ata_read_s
