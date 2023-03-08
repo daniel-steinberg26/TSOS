@@ -137,3 +137,38 @@ void printf(const char* str, ...)
 	}
 	va_end(args);
 }
+
+// Removes the last character entered
+void remove_char() {
+
+	int i = 0;
+
+	// at the first position of the screen do nothing
+	if ((int)_cur_pos_addr == SCREEN) {
+		return;
+	}
+	else {
+		// in case the cursor is at the beginning of a line
+		if (_cursor_x == 0) {
+
+			move_cursor(MAX_COLS - 1, _cursor_y - 1);	// move to the end of the previous line
+
+			// return to the last char in the line
+			for (i = MAX_COLS - 1; (uint8_t)*_cur_pos_addr == 0 &&  i >= 0; i--) {
+				move_cursor(i, _cursor_y);
+			}
+
+			i++;
+			if ((uint8_t)*_cur_pos_addr != 0)
+				move_cursor(++i, _cursor_y);
+
+			else if (i == 0)
+				move_cursor(0, _cursor_y);
+
+			*_cur_pos_addr = EMPTY;						// delete char
+		}
+		else
+			move_cursor(_cursor_x - 1, _cursor_y);
+		*_cur_pos_addr = EMPTY;
+	}
+}

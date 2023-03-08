@@ -33,4 +33,7 @@ void move_cursor(uint32_t x, uint32_t y);
 // Prints a string (and other values) in the current location of the cursor
 void printf(const char* str, ...);
 
+// Removes the last character entered
+void remove_char();
+
 #endif
