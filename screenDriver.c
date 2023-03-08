@@ -8,10 +8,8 @@ static char* _cur_pos_addr = (char*)SCREEN;
 void clean_screen() {
 
 	for (char* i = (char*)SCREEN; i < (char*)SCREEN_END; i++) {
-		*i = SPACE;
-		*++i = WHITE;
+		*i = EMPTY;
 	}
-	_cur_pos_addr = (char*)SCREEN;
 	move_cursor(0, 0);
 }
 
@@ -23,8 +21,7 @@ void put_char(const uint8_t color, unsigned char c) {
 	}
 	else if ((int)_cur_pos_addr != SCREEN_END) {
 		*_cur_pos_addr = (uint16_t)color << 8 | c;
-		_cur_pos_addr += CELL_SIZE;
-		move_cursor((_cursor_x + 1) % MAX_COLS, _cursor_y + (_cursor_x / MAX_COLS));
+		move_cursor((_cursor_x + 1) % MAX_COLS, _cursor_y + ((_cursor_x + 1) / MAX_COLS));
 	}
 }
 
@@ -39,12 +36,12 @@ void print_string(const uint8_t color, const char* string) {
 // This function moves the cursor on the screen 
 void move_cursor(uint32_t x, uint32_t y) {
 	
-	_cursor_x = x;
-	_cursor_y = y;
-	
 	// in case of invalid coordinates
 	if (x >= MAX_COLS || y >= MAX_ROWS)
 		return;
+
+	_cursor_x = x;
+	_cursor_y = y;
 
 	uint16_t pos = y * MAX_COLS + x;
 	_cur_pos_addr = (char*)SCREEN + CELL_SIZE * pos;

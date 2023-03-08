@@ -6,7 +6,7 @@
 
 
 #define WHITE 15
-#define SPACE ' '
+#define EMPTY (uint16_t)WHITE << 8 | 0
 
 #define SCREEN 0xB8000
 #define SCREEN_END 0xB8FA0
