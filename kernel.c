@@ -2,6 +2,7 @@
 #include "vmm.h"
 #include "pic.h"
 #include "clock.h"
+#include "keyboard_driver.h"
 
 void kmain(void)
 {
@@ -12,6 +13,7 @@ void kmain(void)
 	initialize_pic();
 	initialize_clock();
 	clean_screen();
+	initialize_keyboard();
 
 	for(;;) { }
 }
