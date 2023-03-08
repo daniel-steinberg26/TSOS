@@ -48,10 +48,10 @@ void move_cursor(uint32_t x, uint32_t y) {
 
 	uint16_t pos = y * MAX_COLS + x;
 	_cur_pos_addr = (char*)SCREEN + CELL_SIZE * pos;
-	__asm__ __volatile__("mov $0x3D4, %%dx\n" "mov $0xF, %%al\n" "outb %%al, %%dx":::);
-	__asm__ __volatile__("mov $0x3D5, %%dx\n" "mov %0, %%al\n" "outb %%al, %%dx":: "r"((uint8_t)(pos & 0xFF)));
-	__asm__ __volatile__("mov $0x3D4, %%dx\n" "mov $0xE, %%al\n" "outb %%al, %%dx":::);
-	__asm__ __volatile__("mov $0x3D5, %%dx\n" "mov %0, %%al\n" "outb %%al, %%dx":: "r"((uint8_t)((pos >> 8) & 0xFF)));
+	outportb(0x3D4, 0xF);
+	outportb(0x3D5, (uint8_t)(pos & 0xFF));
+	outportb(0x3D4, 0xE);
+	outportb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
 }
 
 // Prints a string (and other values) in the current location of the cursor
