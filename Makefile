@@ -20,8 +20,8 @@ boot0.bin : boot0.asm
 boot1.bin : boot1.asm
 		nasm -f bin boot1.asm -o boot1.bin	
 
-kernel.bin : initial_kernel.o kernel.o gdt.o isr.o irq.o idt.o utils.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o
-		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o isr.o irq.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o -lgcc
+kernel.bin : initial_kernel.o kernel.o gdt.o isr.o irq.o idt.o utils.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o keyboard_driver.o
+		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o isr.o irq.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o keyboard_driver.o -lgcc
 
 kernel.o : kernel.c
 		i686-elf-gcc -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
@@ -58,6 +58,9 @@ clock.o : clock.c
 
 pic.o : pic.c
 		i686-elf-gcc -c pic.c -o pic.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+keyboard_driver.o : keyboard_driver.c
+		i686-elf-gcc -c keyboard_driver.c -o keyboard_driver.o -std=gnu99 -ffreestanding -Wall -Wextra
 
 initial_kernel.o : initial_kernel.asm
 		nasm initial_kernel.asm -f elf32 -o initial_kernel.o
