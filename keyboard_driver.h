@@ -25,4 +25,17 @@ enum KEYBOARD_CTRL_STATS_MASK {
 	KEYBOARD_CTRL_STATS_MASK_PARITY   = 0X80
 };
 
+
+// Reads status from keyboard controller
+uint8_t keyboard_ctrl_read_status();
+
+// Sends a command to the keyboard controller
+void keyboard_ctrl_send_cmd(uint8_t cmd);
+
+// Reads keyboard encoder buffer
+uint8_t keyboard_enc_read_buf();
+
+// Sends a command to the keyboard controller
+void keyboard_enc_send_cmd(uint8_t cmd);
+
 #endif
