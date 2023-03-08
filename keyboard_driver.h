@@ -26,6 +26,9 @@ enum KEYBOARD_CTRL_STATS_MASK {
 };
 
 
+// Initializes the keyboard
+void initialize_keyboard();
+
 // Reads status from keyboard controller
 uint8_t keyboard_ctrl_read_status();
 
@@ -35,7 +38,7 @@ void keyboard_ctrl_send_cmd(uint8_t cmd);
 // Reads keyboard encoder buffer
 uint8_t keyboard_enc_read_buf();
 
-// Sends a command to the keyboard controller
+// Sends a command to the keyboard encoder
 void keyboard_enc_send_cmd(uint8_t cmd);
 
 #endif
