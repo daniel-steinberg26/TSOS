@@ -33,7 +33,8 @@ enum KEYBOARD_KEYS_SCAN_CODE {
 	KEY_Z	 = 0x2C,
 	LSHIFT	 = 0x2A,
 	RSHIFT	 = 0x36,
-	CAPSLOCK = 0x3A
+	CAPSLOCK = 0x3A,
+	DELETE	 = 0xE
 };
 
 

@@ -85,10 +85,14 @@ void keyboard_handler() {
 		case CAPSLOCK:
 			_capslock = !_capslock;
 			break;
+
+		case DELETE:
+			remove_char();
+			break;
 	}
 
 	// in case of released / special key signal
-	if (code & RELEASED_BIT || !keyboard[code]) {
+	if (code & RELEASED_BIT || !keyboard[code] || code == DELETE) {
 		eoi();
 		return;
 	}
