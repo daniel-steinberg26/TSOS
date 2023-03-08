@@ -2,12 +2,12 @@
 
 static uint8_t _cursor_x = 0;
 static uint8_t _cursor_y = 0;
-static char* _cur_pos_addr = (char*)SCREEN;
+static uint16_t* _cur_pos_addr = (uint16_t*)SCREEN;
 
 // Cleans the screen
 void clean_screen() {
 
-	for (char* i = (char*)SCREEN; i < (char*)SCREEN_END; i++) {
+	for (uint16_t* i = (uint16_t*)SCREEN; i < (uint16_t*)SCREEN_END; i++) {
 		*i = EMPTY;
 	}
 	move_cursor(0, 0);
@@ -44,7 +44,7 @@ void move_cursor(uint32_t x, uint32_t y) {
 	_cursor_y = y;
 
 	uint16_t pos = y * MAX_COLS + x;
-	_cur_pos_addr = (char*)SCREEN + CELL_SIZE * pos;
+	_cur_pos_addr = (uint16_t*)SCREEN + pos;
 	outportb(0x3D4, 0xF);
 	outportb(0x3D5, (uint8_t)(pos & 0xFF));
 	outportb(0x3D4, 0xE);
@@ -154,12 +154,12 @@ void remove_char() {
 			move_cursor(MAX_COLS - 1, _cursor_y - 1);	// move to the end of the previous line
 
 			// return to the last char in the line
-			for (i = MAX_COLS - 1; (uint8_t)*_cur_pos_addr == 0 &&  i >= 0; i--) {
+			for (i = MAX_COLS - 1; *_cur_pos_addr == EMPTY &&  i >= 0; i--) {
 				move_cursor(i, _cursor_y);
 			}
 
 			i++;
-			if ((uint8_t)*_cur_pos_addr != 0)
+			if (*_cur_pos_addr != EMPTY)
 				move_cursor(++i, _cursor_y);
 
 			else if (i == 0)

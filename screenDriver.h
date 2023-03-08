@@ -6,7 +6,7 @@
 
 
 #define WHITE 15
-#define EMPTY (uint16_t)WHITE << 8 | 0
+#define EMPTY ((uint16_t)WHITE << 8 | 0)
 
 #define SCREEN 0xB8000
 #define SCREEN_END 0xB8FA0
@@ -14,7 +14,6 @@
 #define MAX_COLS 80
 #define MAX_ROWS 25
 
-#define CELL_SIZE 2
 #define FLOAT_DIGITS 1000000
 
 
