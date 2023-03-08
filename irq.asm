@@ -8,6 +8,16 @@ irq_rtc:
 	popad
 	iret
 
+[extern keyboard_handler]
+
+global irq_keyboard
+irq_keyboard:
+	pushad
+	cld
+	call keyboard_handler
+	popad
+	iret
+
 [extern eoi]
 
 global irq0
