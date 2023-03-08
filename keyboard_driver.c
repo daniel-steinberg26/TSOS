@@ -4,6 +4,21 @@
 extern void irq_keyboard();
 
 
+static bool _shift = false;
+static bool _capslock = false;
+
+const char keyboard[128] = {
+
+	0,  27, '1', '2', '3', '4', '5', '6', '7', '8', '9',
+	'0', '-', '=', '\b', '\t', 'q', 'w', 'e', 'r', 't', 'y',
+	'u', 'i', 'o', 'p', '[', ']', '\n', 0, 'a', 's', 'd', 'f',
+	'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0, '\\', 'z', 'x',
+	'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, '*', 0,  ' ', 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '-', 0, 0, 0,
+	'+', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+
 // Initializes the keyboard
 void initialize_keyboard() {
 	
@@ -42,4 +57,46 @@ void keyboard_enc_send_cmd(uint8_t cmd) {
 			break;
 	}
 	outportb(KEYBOARD_ENC_CMD_REG, cmd);
+}
+
+// Handles a signal from the keyboard
+void keyboard_handler() {
+	
+	while (!(keyboard_ctrl_read_status() & KEYBOARD_CTRL_STATS_MASK_OUT_BUF)) {}
+
+	int code = keyboard_enc_read_buf();
+	
+	// in case of a special key
+	switch (code)
+	{
+		// shift pressed
+		case LSHIFT:
+		case RSHIFT:
+			_shift = true;
+			break;
+
+		// shift released
+		case LSHIFT + RELEASED_BIT:
+		case RSHIFT + RELEASED_BIT:
+			_shift = false;
+			break;
+
+		// capslock pressed
+		case CAPSLOCK:
+			_capslock = !_capslock;
+			break;
+	}
+
+	// in case of released / special key signal
+	if (code & RELEASED_BIT || !keyboard[code]) {
+		eoi();
+		return;
+	}
+	
+	// in case of a captial letter
+	if ((_capslock || _shift) && keyboard[code] >= keyboard[KEY_A] && keyboard[code] <= keyboard[KEY_Z])
+		printf("%c", keyboard[code] - SMALL_CAPITAL_DIF);
+	else
+		printf("%c", keyboard[code]);
+	eoi();
 }

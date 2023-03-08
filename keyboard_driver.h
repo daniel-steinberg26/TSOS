@@ -4,6 +4,9 @@
 #include "idt.h"
 
 
+#define RELEASED_BIT	  0x80
+#define SMALL_CAPITAL_DIF 0x20
+
 enum KEYBOARD_ENCODER_IO {
 	KEYBOARD_ENC_INPUT_BUFF = 0x60,
 	KEYBOARD_ENC_CMD_REG	= 0x60
@@ -25,6 +28,14 @@ enum KEYBOARD_CTRL_STATS_MASK {
 	KEYBOARD_CTRL_STATS_MASK_PARITY   = 0X80
 };
 
+enum KEYBOARD_KEYS_SCAN_CODE {
+	KEY_A	 = 0x1E,
+	KEY_Z	 = 0x2C,
+	LSHIFT	 = 0x2A,
+	RSHIFT	 = 0x36,
+	CAPSLOCK = 0x3A
+};
+
 
 // Initializes the keyboard
 void initialize_keyboard();
@@ -40,5 +51,8 @@ uint8_t keyboard_enc_read_buf();
 
 // Sends a command to the keyboard encoder
 void keyboard_enc_send_cmd(uint8_t cmd);
+
+// Handles a signal from the keyboard
+void keyboard_handler();
 
 #endif
