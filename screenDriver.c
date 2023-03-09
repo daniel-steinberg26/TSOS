@@ -2,16 +2,14 @@
 
 static uint8_t _cursor_x = 0;
 static uint8_t _cursor_y = 0;
-static char* _cur_pos_addr = (char*)SCREEN;
+static uint16_t* _cur_pos_addr = (uint16_t*)SCREEN;
 
 // Cleans the screen
 void clean_screen() {
 
-	for (char* i = (char*)SCREEN; i < (char*)SCREEN_END; i++) {
-		*i = SPACE;
-		*++i = WHITE;
+	for (uint16_t* i = (uint16_t*)SCREEN; i < (uint16_t*)SCREEN_END; i++) {
+		*i = EMPTY;
 	}
-	_cur_pos_addr = (char*)SCREEN;
 	move_cursor(0, 0);
 }
 
@@ -23,8 +21,7 @@ void put_char(const uint8_t color, unsigned char c) {
 	}
 	else if ((int)_cur_pos_addr != SCREEN_END) {
 		*_cur_pos_addr = (uint16_t)color << 8 | c;
-		_cur_pos_addr += CELL_SIZE;
-		move_cursor((_cursor_x + 1) % MAX_COLS, _cursor_y + (_cursor_x / MAX_COLS));
+		move_cursor((_cursor_x + 1) % MAX_COLS, _cursor_y + ((_cursor_x + 1) / MAX_COLS));
 	}
 }
 
@@ -39,19 +36,19 @@ void print_string(const uint8_t color, const char* string) {
 // This function moves the cursor on the screen 
 void move_cursor(uint32_t x, uint32_t y) {
 	
-	_cursor_x = x;
-	_cursor_y = y;
-	
 	// in case of invalid coordinates
 	if (x >= MAX_COLS || y >= MAX_ROWS)
 		return;
 
+	_cursor_x = x;
+	_cursor_y = y;
+
 	uint16_t pos = y * MAX_COLS + x;
-	_cur_pos_addr = (char*)SCREEN + CELL_SIZE * pos;
-	__asm__ __volatile__("mov $0x3D4, %%dx\n" "mov $0xF, %%al\n" "outb %%al, %%dx":::);
-	__asm__ __volatile__("mov $0x3D5, %%dx\n" "mov %0, %%al\n" "outb %%al, %%dx":: "r"((uint8_t)(pos & 0xFF)));
-	__asm__ __volatile__("mov $0x3D4, %%dx\n" "mov $0xE, %%al\n" "outb %%al, %%dx":::);
-	__asm__ __volatile__("mov $0x3D5, %%dx\n" "mov %0, %%al\n" "outb %%al, %%dx":: "r"((uint8_t)((pos >> 8) & 0xFF)));
+	_cur_pos_addr = (uint16_t*)SCREEN + pos;
+	outportb(0x3D4, 0xF);
+	outportb(0x3D5, (uint8_t)(pos & 0xFF));
+	outportb(0x3D4, 0xE);
+	outportb(0x3D5, (uint8_t)((pos >> 8) & 0xFF));
 }
 
 // Prints a string (and other values) in the current location of the cursor
@@ -139,4 +136,39 @@ void printf(const char* str, ...)
 		}
 	}
 	va_end(args);
+}
+
+// Removes the last character entered
+void remove_char() {
+
+	int i = 0;
+
+	// at the first position of the screen do nothing
+	if ((int)_cur_pos_addr == SCREEN) {
+		return;
+	}
+	else {
+		// in case the cursor is at the beginning of a line
+		if (_cursor_x == 0) {
+
+			move_cursor(MAX_COLS - 1, _cursor_y - 1);	// move to the end of the previous line
+
+			// return to the last char in the line
+			for (i = MAX_COLS - 1; *_cur_pos_addr == EMPTY &&  i >= 0; i--) {
+				move_cursor(i, _cursor_y);
+			}
+
+			i++;
+			if (*_cur_pos_addr != EMPTY)
+				move_cursor(++i, _cursor_y);
+
+			else if (i == 0)
+				move_cursor(0, _cursor_y);
+
+			*_cur_pos_addr = EMPTY;						// delete char
+		}
+		else
+			move_cursor(_cursor_x - 1, _cursor_y);
+		*_cur_pos_addr = EMPTY;
+	}
 }
