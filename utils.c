@@ -10,6 +10,14 @@ void* memset(void* addr, uint8_t val, size_t size) {
 	return addr;
 }
 
+// Copy 'size' memory from 'src' address to 'dst' address 
+void memcpy(void* dst, void* src, size_t size) {
+	
+	for (; size > 0; size--) {
+		*(uint8_t*)dst++ = *(uint8_t*)src++;
+	}
+}
+
 // Returns the strings length
 size_t strlen(const char* str) {
 	

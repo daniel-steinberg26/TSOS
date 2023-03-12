@@ -14,6 +14,9 @@
 // Assigns the value 'val' to 'size' bytes from 'addr' address
 void* memset(void* addr, uint8_t val, size_t size);
 
+// Copy 'size' memory from 'src' address to 'dst' address 
+void memcpy(void* dst, void* src, size_t size);
+
 // Returns the strings length
 size_t strlen(const char* str);
 
