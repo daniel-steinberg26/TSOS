@@ -52,7 +52,7 @@ static int16_t get_free_blocks(uint32_t* bitmap, size_t size) {
 
 // Initializes the heap
 void heap_initialize() {
-	_heap_start = (uint32_t*)(KERNEL_VIRT_ADDR + _kernel_end + BLOCK_SIZE * (INITIAL_TABLES - 1));
+	_heap_start = (uint32_t*)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR + BLOCK_SIZE * (INITIAL_TABLES - 1));
 	if (_kernel_end % BLOCK_SIZE != 0)
 		_heap_start = (uint32_t*)(((uint32_t)_heap_start + BLOCK_SIZE) & ~0xFFF);
 	void* heap_phy_addr = pmmngr_alloc_block();
