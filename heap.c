@@ -60,6 +60,14 @@ void heap_initialize() {
 	_heap_end = _heap_start;
 }
 
+// Adds a block to the heap when needed
+void heap_add_block() {
+	// Allocate physical block and connect it to the end of the virtaul heap address
+	uint32_t* phy_block_addr = (uint32_t*)pmmngr_alloc_block();
+	_heap_end += BLOCK_SIZE;
+	vmmngr_map_page(phy_block_addr, _heap_end);
+}
+
 // Allocates dynamic memory
 void* kmalloc(size_t size) {
 	
