@@ -24,6 +24,32 @@ static uint8_t get_id(uint32_t* bitmap, uint32_t index) {
 	return map_test(bitmap, index + 1) << 1 | map_test(bitmap, index);
 }
 
+// Returns the first free requested blocks
+static int16_t get_free_blocks(uint32_t* bitmap, size_t size) {
+
+	int16_t first_bit = 0;
+	size_t size_counter = 0;
+
+	if (size == 0)
+		return -1;
+
+	// This loop runs on every bit on the bit map and finds the first free requested blocks
+	for (int16_t i = 0; i < BITMAP_END; i += 2) {
+
+		if (size_counter == size)
+			return first_bit;
+
+		if (!get_id(i)) {
+			size_counter++;
+			if (size_counter == 1)
+				first_bit = i;
+		}
+		else
+			size_counter = 0;
+	}
+	return -1;
+}
+
 // Allocates dynamic memory
 void* kmalloc(size_t size) {
 	
@@ -39,7 +65,7 @@ void* kmalloc(size_t size) {
 		blocks_num++;
 	
 	for (heap_block = _heap_start; index == -1 && heap_block <= _heap_end; heap_block += BLOCK_SIZE) {
-		index = map_first_free_sequence(heap_block, blocks_num);
+		index = get_free_blocks(heap_block, blocks_num);
 	}
 
 	heap_block -= BLOCK_SIZE;
@@ -47,7 +73,7 @@ void* kmalloc(size_t size) {
 	// in case there isn't enough memory
 	if (index == -1) {
 		heap_add_block();
-		index = map_first_free_sequence(_heap_end, blocks_num);
+		index = get_free_blocks(_heap_end, blocks_num);
 		heap_block = _heap_end;
 	}
 
@@ -126,3 +152,4 @@ void free(void* ptr) {
 		map_unset(heap_block, index + 1);
 	}
 }
+
