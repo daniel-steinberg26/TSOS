@@ -5,22 +5,22 @@ static uint32_t* _heap_end = 0;		// address of the last block allocated for the 
 
 
 // Marks a block as allocated by turn on its bit in the block's bit map
-static void map_set(uint32_t* bitmap, uint32_t bit) {
+static void map_set(uint32_t* bitmap, uint16_t bit) {
 	bitmap[bit / FOUR_BYTES] |= (1 << (bit % FOUR_BYTES));
 }
 
 // Marks a block as free by turn off its bit in the block's bit map
-static void map_unset(uint32_t* bitmap, uint32_t bit) { // d
+static void map_unset(uint32_t* bitmap, uint16_t bit) { // d
 	bitmap[bit / FOUR_BYTES] &= (0xffffffff ^ (1 << (bit % FOUR_BYTES)));
 }
 
 // Checks and returns if a block is allocated by checking if its bit in the block's bit map
-static bool map_test(uint32_t* bitmap, uint32_t bit) {
+static bool map_test(uint32_t* bitmap, uint16_t bit) {
 	return bitmap[bit / FOUR_BYTES] & (1 << (bit % FOUR_BYTES));
 }
 
 // Returns the id of a block
-static uint8_t get_id(uint32_t* bitmap, uint32_t index) {
+static uint8_t get_id(uint32_t* bitmap, uint16_t index) {
 	return map_test(bitmap, index + 1) << 1 | map_test(bitmap, index);
 }
 
@@ -39,7 +39,7 @@ static int16_t get_free_blocks(uint32_t* bitmap, size_t size) {
 		if (size_counter == size)
 			return first_bit;
 
-		if (!get_id(i)) {
+		if (!get_id(bitmap, i)) {
 			size_counter++;
 			if (size_counter == 1)
 				first_bit = i;
@@ -52,10 +52,10 @@ static int16_t get_free_blocks(uint32_t* bitmap, size_t size) {
 
 // Initializes the heap
 void heap_initialize() {
-	_heap_start = KERNEL_VIRT_ADDR + _kernel_end + BLOCK_SIZE * (INITIAL_TABLES - 1);
+	_heap_start = (uint32_t*)(KERNEL_VIRT_ADDR + _kernel_end + BLOCK_SIZE * (INITIAL_TABLES - 1));
 	if (_kernel_end % BLOCK_SIZE != 0)
-		_heap_start = (_heap_start + BLOCK_SIZE) & ~0xFFF;
-	uint32_t heap_phy_addr = pmmngr_alloc_block();
+		_heap_start = (uint32_t*)(((uint32_t)_heap_start + BLOCK_SIZE) & ~0xFFF);
+	void* heap_phy_addr = pmmngr_alloc_block();
 	vmmngr_map_page(heap_phy_addr, _heap_start);
 	_heap_end = _heap_start;
 }
