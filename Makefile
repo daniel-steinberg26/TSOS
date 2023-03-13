@@ -7,6 +7,7 @@ debug: makeImg
 clean:
 		rm $(shell find -type f -name '*.bin')
 		rm $(shell find -type f -name '*.o')
+		rm tsos.img
 
 makeImg: boot0.bin boot1.bin kernel.bin
 		dd if=/dev/zero of=tsos.img bs=1024 count=1440

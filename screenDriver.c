@@ -85,8 +85,10 @@ void printf(const char* str, ...)
 				int dnum = va_arg(args, int);
 
 				// if the number is negativ
-				if (dnum < 0)
+				if (dnum < 0) {
 					put_char(WHITE, '-');
+					dnum *= -1;
+				}
 
 				print_string(WHITE, (const char*)itoa(dnum, DEC));
 				i++;
@@ -111,8 +113,10 @@ void printf(const char* str, ...)
 				double fnum = va_arg(args, double);
 
 				// if the number is negativ
-				if (fnum < 0)
+				if (fnum < 0) {
 					put_char(WHITE, '-');
+					fnum *= -1;
+				}
 
 				// print the digits to the left of the decimal point
 				print_string(WHITE, (const char*)itoa((int)fnum, DEC));
