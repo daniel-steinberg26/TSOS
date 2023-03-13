@@ -6,6 +6,7 @@
 
 #define HEAP_BLOCK_SIZE 16
 #define ID_SIZE 2
+#define BYTE 8
 #define BITMAP_END 512
 
 #define PTR_TO_BITMAP_ADDR(ptr) ((uint32_t)ptr & ~0xFFF)
