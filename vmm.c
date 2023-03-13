@@ -176,13 +176,11 @@ void vmmngr_initialize() {
 	goto* address;
 
 lable:
-	printf("%x", 0);
+	printf("%d", 0);
+	remove_char();
 
-	// free first 4mb
-	for (i = 0; i < ENTRIES; i++) {
+	// free first 4mb except the initial tables
+	for (i = INITIAL_TABLES; i < ENTRIES; i++) {
 		vmmngr_free_page(&ident_map_table->entries[i]);
 	}
-	// free the identity map table itself
-	pde_del_attrib(&_cur_directory->entries[0], I86_PDE_PRESENT);
-	pmmngr_free_block(ident_map_table);
 }
