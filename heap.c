@@ -47,6 +47,9 @@ static int16_t get_free_blocks(uint32_t* bitmap, size_t size) {
 		else
 			size_counter = 0;
 	}
+	if (size_counter == size)
+		return first_bit;
+
 	return -1;
 }
 
