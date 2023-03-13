@@ -61,7 +61,7 @@ void heap_initialize() {
 	if ((uint32_t)&_kernel_end % BLOCK_SIZE != 0)
 		_heap_start = (uint32_t*)(((uint32_t)_heap_start + BLOCK_SIZE) & ~0xFFF);
 
-	_heap_end = _heap_start - BLOCK_SIZE;
+	_heap_end = _heap_start - BLOCK_SIZE / sizeof(uint32_t);
 	heap_add_block();
 }
 
@@ -69,7 +69,7 @@ void heap_initialize() {
 void heap_add_block() {
 
 	// Allocate physical block and connect it to the end of the virtaul heap address
-	_heap_end += BLOCK_SIZE;
+	_heap_end += BLOCK_SIZE / sizeof(uint32_t);
 	vmmngr_map_page(pmmngr_alloc_block(), _heap_end);
 
 	memset(_heap_end, 0, BITMAP_END / BYTE);
@@ -80,7 +80,7 @@ void heap_add_block() {
 
 // Allocates dynamic memory
 void* kmalloc(size_t size) {
-	
+
 	uint32_t* heap_block = NULL;
 	int16_t index = -1;
 	uint8_t blocks_num = size / HEAP_BLOCK_SIZE;
@@ -91,12 +91,11 @@ void* kmalloc(size_t size) {
 
 	if (size % HEAP_BLOCK_SIZE != 0)
 		blocks_num++;
-	
-	for (heap_block = _heap_start; index == -1 && heap_block <= _heap_end; heap_block += BLOCK_SIZE) {
+
+	for (heap_block = _heap_start; index == -1 && heap_block <= _heap_end; heap_block += BLOCK_SIZE / sizeof(uint32_t)) {
 		index = get_free_blocks(heap_block, blocks_num);
 	}
-
-	heap_block -= BLOCK_SIZE;
+	heap_block -= BLOCK_SIZE / sizeof(uint32_t);
 
 	// in case there isn't enough memory
 	if (index == -1) {
@@ -106,8 +105,8 @@ void* kmalloc(size_t size) {
 	}
 
 	// generate an id that's different from the prevoius and following blocks (1 / 2 / 3 )
-	previous_id = get_id(heap_block, index);
-	following_id = get_id(heap_block, blocks_num + index);
+	previous_id = get_id(heap_block, index - ID_SIZE);
+	following_id = get_id(heap_block, index + blocks_num * ID_SIZE);
 
 	// disable the use of the same id as the prevoius and following blocks
 	id_options[previous_id] = 0;
@@ -120,14 +119,14 @@ void* kmalloc(size_t size) {
 		id++;
 
 	// mark as allocated
-	for (uint8_t i = 0; i < blocks_num; i += ID_SIZE) {
+	for (uint16_t i = 0; i < blocks_num * ID_SIZE; i += ID_SIZE) {
 		if (*id % ID_SIZE == 1)
 			map_set(heap_block, index + i);
 		if (*id > 1)
 			map_set(heap_block, index + i + 1);
 	}
 
-	return (void*)(heap_block + HEAP_BLOCK_SIZE * index);
+	return (void*)(heap_block + HEAP_BLOCK_SIZE * index / ID_SIZE / sizeof(uint32_t));
 }
 
 // Allocates memory for an array of num objects of size and zeroes the memory
@@ -140,7 +139,7 @@ void* kcalloc(size_t num, size_t size) {
 
 // Resizes allocated dynamic memory
 void* krealloc(void* ptr, size_t size) {
-	
+
 	uint32_t* heap_block = (uint32_t*)PTR_TO_BITMAP_ADDR(ptr);
 	uint16_t index = PTR_TO_BITMAP_INDEX(ptr);
 	uint16_t blocks_size = 0;
@@ -180,4 +179,3 @@ void free(void* ptr) {
 		map_unset(heap_block, index + 1);
 	}
 }
-
