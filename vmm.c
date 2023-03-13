@@ -108,7 +108,7 @@ void vmmngr_initialize() {
 	ptable* kernel_table = (ptable*)pmmngr_alloc_block();
 	if (!kernel_table)
 		return;
-	
+
 	// clear page tables
 	memset(ident_map_table, 0, sizeof(ptable));
 	memset(kernel_table, 0, sizeof(ptable));
@@ -121,25 +121,20 @@ void vmmngr_initialize() {
 		pte_set_frame(page, frame);
 	}
 
-	// this is the first virtual address after the kernel
-	table_addr = (virtual_addr)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR);
-
-	if (table_addr % PAGE_SIZE != 0)
-		table_addr = (table_addr & ~0xFFF) + PAGE_SIZE;
-
-	// map the kernel's physical memory to 3GB virtual
-	for (frame = KERNEL_PHYS_ADDR, virt_addr = KERNEL_VIRT_ADDR; virt_addr < table_addr;frame += PAGE_SIZE, virt_addr += PAGE_SIZE) {
+	// map 1mb physical address to 3GB virtual
+	for (i = 0, frame = KERNEL_PHYS_ADDR, virt_addr = KERNEL_VIRT_ADDR; i < ENTRIES; i++, frame += PAGE_SIZE, virt_addr += PAGE_SIZE) {
 		// create page with every frame address
 		pt_entry* page = &kernel_table->entries[PAGE_TABLE_INDEX(virt_addr)];
 		pte_add_attrib(page, I86_PTE_PRESENT);
 		pte_set_frame(page, frame);
 	}
 
-	// map the kernel table and the directory to the addresses after the kernel
-	for (frame = (uint32_t)kernel_table; frame < INITIAL_TABLES * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
+	// this is the first virtual address after the kernel
+	table_addr = (virtual_addr)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR);
+
+	for (frame = PAGE_SIZE; frame < INITIAL_TABLES * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
 		page = &kernel_table->entries[PAGE_TABLE_INDEX(table_addr)];
 		pte_add_attrib(page, I86_PTE_PRESENT);
-		pte_add_attrib(page, I86_PTE_WRITABLE);
 		pte_set_frame(page, frame);
 	}
 
@@ -176,11 +171,13 @@ void vmmngr_initialize() {
 	goto* address;
 
 lable:
-	printf("%d", 0);
-	remove_char();
+	printf("%x", 0);
 
-	// free first 4mb except the initial tables
-	for (i = INITIAL_TABLES; i < ENTRIES; i++) {
+	// free first 4mb
+	for (i = 0; i < ENTRIES; i++) {
 		vmmngr_free_page(&ident_map_table->entries[i]);
 	}
+	// free the identity map table itself
+	pde_del_attrib(&_cur_directory->entries[0], I86_PDE_PRESENT);
+	pmmngr_free_block(ident_map_table);
 }
