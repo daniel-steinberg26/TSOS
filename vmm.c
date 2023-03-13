@@ -47,7 +47,7 @@ void vmmngr_map_page(void* paddr, void* vaddr) {
 			return;
 
 		memset(pt, 0, sizeof(ptable));					// clear it
-		
+
 		// add the table to the current directory
 		pd_entry* pd = &_cur_directory->entries[pd_index];
 		pde_add_attrib(pd, I86_PDE_PRESENT);
@@ -93,8 +93,8 @@ void vmmngr_flush_tlb(virtual_addr addr) {
 }
 
 // Initializes the vmm
-void vmmngr_initialize() {	
-	
+void vmmngr_initialize() {
+
 	int i = 0;
 	unsigned int frame = 0;
 	pt_entry* page = NULL;
@@ -121,20 +121,25 @@ void vmmngr_initialize() {
 		pte_set_frame(page, frame);
 	}
 
-	// map 1mb physical address to 3GB virtual
-	for (i = 0, frame = KERNEL_PHYS_ADDR, virt_addr = KERNEL_VIRT_ADDR; i < ENTRIES; i++, frame += PAGE_SIZE, virt_addr += PAGE_SIZE) {
+	// this is the first virtual address after the kernel
+	table_addr = (virtual_addr)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR);
+
+	if (table_addr % PAGE_SIZE != 0)
+		table_addr = (table_addr & ~0xFFF) + PAGE_SIZE;
+
+	// map the kernel's physical memory to 3GB virtual
+	for (frame = KERNEL_PHYS_ADDR, virt_addr = KERNEL_VIRT_ADDR; virt_addr < table_addr; frame += PAGE_SIZE, virt_addr += PAGE_SIZE) {
 		// create page with every frame address
 		pt_entry* page = &kernel_table->entries[PAGE_TABLE_INDEX(virt_addr)];
 		pte_add_attrib(page, I86_PTE_PRESENT);
 		pte_set_frame(page, frame);
 	}
 
-	// this is the first virtual address after the kernel
-	table_addr = (virtual_addr)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR);
-
-	for (frame = PAGE_SIZE; frame < INITIAL_TABLES * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
+	// map the kernel table and the directory to the addresses after the kernel
+	for (frame = (uint32_t)kernel_table; frame < INITIAL_TABLES * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
 		page = &kernel_table->entries[PAGE_TABLE_INDEX(table_addr)];
 		pte_add_attrib(page, I86_PTE_PRESENT);
+		pte_add_attrib(page, I86_PTE_WRITABLE);
 		pte_set_frame(page, frame);
 	}
 
@@ -143,13 +148,13 @@ void vmmngr_initialize() {
 	if (!dir)
 		return;
 	memset(dir, 0, sizeof(pdirectory));
-	
+
 	// add the kernel entry to the directory table
 	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(KERNEL_VIRT_ADDR)];
 	pde_set_frame(kernel_entry, (uint32_t)kernel_table);
 	pde_add_attrib(kernel_entry, I86_PDE_PRESENT);
 	pde_add_attrib(kernel_entry, I86_PDE_WRITABLE);
-	
+
 	// add the identity map page table to the directory table
 	pd_entry* first_phys_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0x0)];
 	pde_set_frame(first_phys_entry, (uint32_t)ident_map_table);
@@ -158,7 +163,7 @@ void vmmngr_initialize() {
 
 	// switch page directory
 	vmmngr_switch_pdirectory(dir);
-	
+
 	// assign the virtual address only to _cur_directory 
 	_cur_directory = (pdirectory*)(table_addr - PAGE_SIZE);
 
