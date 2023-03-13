@@ -3,6 +3,7 @@
 #include "pic.h"
 #include "clock.h"
 #include "keyboard_driver.h"
+#include "heap.h"
 
 void kmain(void)
 {
@@ -14,6 +15,7 @@ void kmain(void)
 	initialize_clock();
 	clean_screen();
 	initialize_keyboard();
+	heap_initialize();
 
 	for(;;) { }
 }
