@@ -27,4 +27,19 @@ enum ATA_PORTS {
 	PORT_ALT_STATUS_PRIMARRY = 0x3F6
 };
 
+
+/* Read data from address on hard disk to the buffer
+   sector_index - LBA of sector
+   sectors - number of sectors to read
+   buffer - address to read to
+*/
+void ata_read(uint32_t sector_index, size_t sectors, void* buffer);
+
+/* Write data from buffer to the address on hard disk
+   sector_index - LBA of starting sector
+   sectors - number of sectors to write to
+   buffer - address to read from
+*/
+void ata_write(uint32_t sector_index, size_t sectors, void* buffer);
+
 #endif
