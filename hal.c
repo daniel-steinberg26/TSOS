@@ -11,6 +11,17 @@ uint8_t inportb(uint16_t port)
 	return ret;
 }
 
+void outportw(uint16_t port, uint16_t value) {
+	__asm__ __volatile__("outw %%ax, %%dx" : : "d"(port), "a"(value));
+}
+
+uint16_t inportw(uint16_t port)
+{
+	uint16_t ret = 0;
+	__asm__ __volatile__("inw %%dx, %%ax" : "=a"(ret) : "d"(port));
+	return ret;
+}
+
 void eoi() {
 
 	outportb(0x20, 0x20);
