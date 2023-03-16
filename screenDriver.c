@@ -19,7 +19,7 @@ void put_char(const uint8_t color, unsigned char c) {
 	if (c == '\n') {
 		move_cursor(0, _cursor_y + 1);
 	}
-	else if ((int)_cur_pos_addr != SCREEN_END) {
+	else if ((int)_cur_pos_addr != SCREEN_END & c != 0xD) {
 		*_cur_pos_addr = (uint16_t)color << 8 | c;
 		move_cursor((_cursor_x + 1) % MAX_COLS, _cursor_y + ((_cursor_x + 1) / MAX_COLS));
 	}
@@ -35,7 +35,7 @@ void print_string(const uint8_t color, const char* string) {
 
 // This function moves the cursor on the screen 
 void move_cursor(uint32_t x, uint32_t y) {
-
+	
 	// in case of invalid coordinates
 	if (x >= MAX_COLS || y >= MAX_ROWS)
 		return;
@@ -61,46 +61,44 @@ void printf(const char* str, ...)
 	for (size_t i = 0; i < strlen(str); i++) {
 
 		switch (str[i]) {
-
-			// possibly a parameter / variable to print
+		
+		// possibly a parameter / variable to print
 		case '%':
 
 			switch (str[i + 1]) {
-
-				// char
+			
+			// char
 			case 'c':
 				put_char(WHITE, va_arg(args, int));
 				i++;
 				break;
 
-				// string
+			// string
 			case 's':
 				print_string(WHITE, (const char*)va_arg(args, char*));
 				i++;
 				break;
 
-				// integer
+			// integer
 			case 'd':
 			case 'i':
 				int dnum = va_arg(args, int);
 
 				// if the number is negativ
-				if (dnum < 0) {
+				if (dnum < 0)
 					put_char(WHITE, '-');
-					dnum *= -1;
-				}
 
 				print_string(WHITE, (const char*)itoa(dnum, DEC));
 				i++;
 				break;
 
-				// unsigned integer
+			// unsigned integer
 			case 'u':
 				print_string(WHITE, (const char*)itoa(va_arg(args, unsigned int), DEC));
 				i++;
 				break;
-
-				// hex display (unsigned)
+			
+			// hex display (unsigned)
 			case 'X':
 			case 'x':
 				print_string(WHITE, "0x");
@@ -108,15 +106,13 @@ void printf(const char* str, ...)
 				i++;
 				break;
 
-				// float
+			// float
 			case 'f':
 				double fnum = va_arg(args, double);
 
 				// if the number is negativ
-				if (fnum < 0) {
+				if (fnum < 0)
 					put_char(WHITE, '-');
-					fnum *= -1;
-				}
 
 				// print the digits to the left of the decimal point
 				print_string(WHITE, (const char*)itoa((int)fnum, DEC));
@@ -127,14 +123,14 @@ void printf(const char* str, ...)
 				print_string(WHITE, (const char*)itoa((int)((fnum - (int)fnum) * FLOAT_DIGITS), DEC));
 				i++;
 				break;
-
-				// it was just a regular precentage sign
+			
+			// it was just a regular precentage sign
 			default:
 				put_char(WHITE, str[i]);
 			}
 			break;
 
-			// regular char
+		// regular char
 		default:
 			put_char(WHITE, str[i]);
 		}
@@ -158,7 +154,7 @@ void remove_char() {
 			move_cursor(MAX_COLS - 1, _cursor_y - 1);	// move to the end of the previous line
 
 			// return to the last char in the line
-			for (i = MAX_COLS - 1; *_cur_pos_addr == EMPTY && i >= 0; i--) {
+			for (i = MAX_COLS - 1; *_cur_pos_addr == EMPTY &&  i >= 0; i--) {
 				move_cursor(i, _cursor_y);
 			}
 
