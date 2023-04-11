@@ -56,11 +56,7 @@ static int16_t get_free_blocks(uint32_t* bitmap, size_t size) {
 // Initializes the heap
 void heap_initialize() {
 
-	_heap_start = (uint32_t*)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR + BLOCK_SIZE * (INITIAL_TABLES - 1));
-
-	if ((uint32_t)&_kernel_end % BLOCK_SIZE != 0)
-		_heap_start = (uint32_t*)(((uint32_t)_heap_start + BLOCK_SIZE) & ~0xFFF);
-
+	_heap_start = (uint32_t*)HEAP_ADDR;
 	_heap_end = _heap_start - BLOCK_SIZE / sizeof(uint32_t);
 	heap_add_block();
 }
@@ -70,7 +66,7 @@ void heap_add_block() {
 
 	// Allocate physical block and connect it to the end of the virtaul heap address
 	_heap_end += BLOCK_SIZE / sizeof(uint32_t);
-	vmmngr_map_page(pmmngr_alloc_block(), _heap_end);
+	vmmngr_map_page(_heap_end, 1, 0);
 
 	memset(_heap_end, 0, BITMAP_END / BYTE);
 
