@@ -32,59 +32,107 @@ bool vmmngr_switch_pdirectory(pdirectory* pd) {
 	return true;
 }
 
-// Maps a page
-void vmmngr_map_page(void* paddr, void* vaddr) {
+// Gets the address of a free contigious virtual address space according to a wanted size
+virtual_addr get_free_address(size_t pages, bool kernel_use) {
 
-	uint32_t pd_index = PAGE_DIRECTORY_INDEX((uint32_t)vaddr);
-	pd_entry* dir = &_cur_directory->entries[pd_index];
+	virtual_addr ret_addr = (virtual_addr)(kernel_use ? ((uint32_t)&_kernel_end & ~0xFFF) : PAGE_SIZE);
+	size_t pages_counter = 0;
+
+	// This loop runs on every page
+	for (virtual_addr addr = ret_addr; addr < (virtual_addr)PD_OFFSET; addr += PAGE_SIZE) {
+		
+		// if there is no page table the virtual address is free
+		if (!pde_is_present(*get_pde(_cur_directory, addr))) {
+			if (pages_counter == 0)
+				ret_addr = addr;
+			pages_counter += ENTRIES;
+			addr += (ENTRIES - 1) * PAGE_SIZE;
+		}
+
+		if (pages_counter >= pages)
+			return ret_addr;
+
+		if (!pte_is_present(*get_pte((ptable*)get_page_table_address(addr), addr))) {
+			pages_counter++;
+			if (pages_counter == 1)
+				ret_addr = addr;		// set starting address
+		}
+		else
+			pages_counter = 0;
+	}
+	return NULL;
+}
+
+// Maps a page - a physical address to a virtual address. Returns the virtual address or NULL if failed
+virtual_addr vmmngr_map_page(virtual_addr vaddr, size_t pages, uint16_t flags) {
+
+	if (!vaddr) {
+		vaddr = get_free_address(pages, !(flags & I86_PTE_USER_MODE));
+	}
+
+	pd_entry* pd_entry = get_pde(_cur_directory, vaddr);
+	virtual_addr virt_pt = get_page_table_address(vaddr);
+	virtual_addr save_vaddr = vaddr;
+	void* paddr = NULL;
+	pt_entry* page = NULL;
 
 	// if the pde does not exist we must create it
-	if (!pde_is_present(*dir)) {
+	if (!pde_is_present(*pd_entry)) {
 
 		ptable* pt = (ptable*)pmmngr_alloc_block();		// alloc block for a new page table
 
 		if (!pt)
-			return;
+			return NULL;
 
-		memset(pt, 0, sizeof(ptable));					// clear it
+		// set the pde
+		pde_add_attrib(pd_entry, I86_PDE_PRESENT);
+		pde_set_frame(pd_entry, (uint32_t)pt);
 
-		// add the table to the current directory
-		pd_entry* pd = &_cur_directory->entries[pd_index];
-		pde_add_attrib(pd, I86_PDE_PRESENT);
-		pde_add_attrib(pd, I86_PDE_WRITABLE);
-		pde_set_frame(pd, (uint32_t)pt);
+		memset((void*)virt_pt, I86_PTE_WRITABLE, sizeof(ptable));		// clear table
+		vmmngr_flush_tlb(virt_pt);
 	}
-	ptable* pt = (ptable*)pde_get_addr(*dir);			// get the table
 
-	// add the page to the table
-	uint32_t pt_index = PAGE_TABLE_INDEX((uint32_t)vaddr);
-	pt_entry* page = &pt->entries[pt_index];
-	pte_add_attrib(page, I86_PTE_PRESENT);
-	pte_set_frame(page, (uint32_t)paddr);
+	for (uint32_t i = 0; i < pages; i++, vaddr += PAGE_SIZE) {
+
+		page = get_pte((ptable*)virt_pt, vaddr);
+
+		// if page is already mapped - fail
+		if (pte_is_present(*page))
+			return NULL;
+
+		paddr = pmmngr_alloc_block();
+
+		if (!paddr)
+			return NULL;
+
+		// set the pte
+		pte_add_attrib(page, I86_PTE_PRESENT | flags);
+		pte_set_frame(page, (uint32_t)paddr);
+
+		vmmngr_flush_tlb((virtual_addr)page);
+	}
+	return save_vaddr;
 }
 
-// Allocates a page and returns if succeeded
-bool vmmngr_allocate_page(pt_entry* pte) {
+// Unmaps a page. Returns if succeeded
+bool vmmngr_unmap_page(virtual_addr vaddr, size_t pages) {
 
-	// allocate a block on physical memory and connect it to the new page table
-	void* phy_addr = pmmngr_alloc_block();
+	pd_entry* pd_entry = get_pde(_cur_directory, vaddr);
+	virtual_addr virt_pt = get_page_table_address(vaddr);
+	pt_entry* page = NULL;
 
-	if (!phy_addr)
+	// if the pde doesn't exist - page doesn't exist
+	if (!pde_is_present(*pd_entry))
 		return false;
 
-	pte_add_attrib(pte, I86_PTE_PRESENT);
-	pte_set_frame(pte, (uint32_t)phy_addr);
+	for (uint32_t i = 0; i < pages; i++, vaddr += PAGE_SIZE) {
+
+		page = get_pte((ptable*)virt_pt, vaddr);
+		pmmngr_free_block((void*)pte_get_addr(*page));	// free physical memory
+		pte_del_attrib(page, I86_PTE_PRESENT);			// unset present flag
+		vmmngr_flush_tlb((virtual_addr)page);
+	}
 	return true;
-}
-
-// Releases a page
-void vmmngr_free_page(pt_entry* pte) {
-
-	// get the physical memory of the page and free the block 
-	void* phy_addr = (void*)pte_get_addr(*pte);
-	if (phy_addr)
-		pmmngr_free_block(phy_addr);
-	pte_del_attrib(pte, I86_PTE_PRESENT);
 }
 
 // Flushes the tlb
