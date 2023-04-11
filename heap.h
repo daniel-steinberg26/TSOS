@@ -4,6 +4,8 @@
 #include "vmm.h"
 
 
+#define HEAP_ADDR 0xE0000000
+
 #define HEAP_BLOCK_SIZE 16
 #define ID_SIZE 2
 #define BYTE 8
