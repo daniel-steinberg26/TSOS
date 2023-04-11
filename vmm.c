@@ -1,6 +1,6 @@
 #include "vmm.h"
 
-pdirectory* _cur_directory = NULL;
+pdirectory* _cur_directory = (pdirectory*)PD_ADDRESS;
 
 
 // Gets a pointer to the pte of the virtual address parameter
