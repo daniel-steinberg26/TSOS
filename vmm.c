@@ -21,6 +21,11 @@ pd_entry* get_pde(pdirectory* pd, virtual_addr addr) {
 	return NULL;
 }
 
+// Gets the virtual address of a page table from a given virtual address
+virtual_addr get_page_table_address(virtual_addr addr) {
+	return (virtual_addr)(PD_OFFSET + (PAGE_DIRECTORY_INDEX(addr) << 12));
+}
+
 // Switches to a new page directory
 bool vmmngr_switch_pdirectory(pdirectory* pd) {
 
@@ -40,7 +45,7 @@ virtual_addr get_free_address(size_t pages, bool kernel_use) {
 
 	// This loop runs on every page
 	for (virtual_addr addr = ret_addr; addr < (virtual_addr)PD_OFFSET; addr += PAGE_SIZE) {
-		
+
 		// if there is no page table the virtual address is free
 		if (!pde_is_present(*get_pde(_cur_directory, addr))) {
 			if (pages_counter == 0)
