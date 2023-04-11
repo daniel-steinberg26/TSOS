@@ -35,10 +35,6 @@ bool pde_is_4mb(pd_entry entry) {
 	return entry & I86_PDE_4MB_PAGES;
 }
 
-// Enables global pages
-void pde_enable_global(pd_entry entry) {
-}
-
 // Returns a page's frame address
 uint32_t pde_get_addr(pd_entry entry) {
 	return entry & I86_PDE_FRAME;
