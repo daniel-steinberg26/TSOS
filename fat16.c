@@ -524,12 +524,11 @@ dir_entry* get_dir_entry(char* path, dir_entry** containing_dir) {
 
 		// in case end of file was reached - meaning the path doesn't exist
 		if (sector == EOF) {
-			//printf("path: %s, ret entry null\n", path);
 			free(ret_entry);
 			ret_entry = NULL;
 			break;
 		}
-		//printf("null\n");
+		
 		// Read directory entries
 		ata_read(sector, 1, buffer);
 
