@@ -7,6 +7,165 @@ void* _root = NULL;
 uint16_t _root_entries = 0;
 
 
+// Writes the fat on the RAM to the fat on the disk
+static void fat_write(void* buffer) {
+	ata_write(FAT_SECTOR_OFFSET, SECTORS_IN_FAT, buffer);
+}
+
+// Writes a sector of the fat on the RAM to the fat on the disk
+static void fat_update(void* buffer, uint16_t cluster) {
+
+	uint16_t index = cluster / (SECTOR_SIZE / sizeof(uint16_t));
+	ata_write(FAT_SECTOR_OFFSET + index, 1, buffer + index * SECTOR_SIZE);
+}
+
+// Reads the fat on the disk to the fat on the RAM
+static void fat_read(void* buffer) {
+	ata_read(FAT_SECTOR_OFFSET, SECTORS_IN_FAT, buffer);
+}
+
+// Writes the root on the RAM to the root on the disk
+//static void root_write(void* buffer) {
+//	ata_write(ROOT_SECTOR_OFFSET, SECTORS_IN_ROOT, buffer);
+//}
+
+// Writes a sector of the root on the RAM to the root on the disk
+static void root_update(void* buffer, uint16_t entry_index) {
+
+	uint16_t index = entry_index / (SECTOR_SIZE / DIR_ENTRY_SIZE);
+	ata_write(ROOT_SECTOR_OFFSET + index, 1, buffer + index * SECTOR_SIZE);
+}
+
+// Reads the root on the disk to the root on the RAM
+static void root_read(void* buffer) {
+	ata_read(ROOT_SECTOR_OFFSET, SECTORS_IN_ROOT, buffer);
+}
+
+// Cleans a cluster
+static void clean_cluster(uint16_t cluster) {
+
+	void* buffer = kcalloc(1, SECTOR_SIZE);
+	ata_write(cluster, 1, buffer);
+	free(buffer);
+}
+
+// Sets an entry's name & extention
+static void set_name(char* name, dir_entry* entry) {
+
+	uint8_t i = 0;
+
+	for (i = 0; *name && *name != '.' && i < FILE_NAME_SIZE; i++, name++)
+		entry->file_name[i] = *name;
+
+	if (*name) {
+		name++;
+		for (i = 0; *name && i < EXTENTION_SIZE; i++, name++)
+			entry->extention[i] = *name;
+	}
+}
+
+// Sets an entry's time related fields
+static void set_time(cmos_time time, dir_entry* entry) {
+
+	uint16_t entry_time = time.seconds / 2;
+	entry_time |= ((uint16_t)time.minutes << 5);
+	entry_time |= ((uint16_t)time.hour << 11);
+
+	entry->creation_time = entry_time;
+	entry->last_modification_time = entry_time;
+
+	entry_time = time.day;
+	entry_time |= ((uint16_t)time.month << 5);
+	entry_time |= (((uint16_t)time.year - 1980) << 9);
+
+	entry->creation_date = entry_time;
+	entry->last_access_date = entry_time;
+	entry->last_modification_date = entry_time;
+}
+
+// Gets an entry's time field
+void get_time(cmos_time* time, uint16_t entry_time) {
+
+	time->seconds = (uint8_t)((entry_time & 0x1F) * 2);
+	time->minutes = (uint8_t)((entry_time & 0x7E0) >> 5);
+	time->hour = (uint8_t)((entry_time & 0xF800) >> 11);
+}
+
+// Gets an entry's date field
+void get_date(cmos_time* time, uint16_t entry_date) {
+
+	time->day = (uint8_t)(entry_date & 0x1F);
+	time->month = (uint8_t)((entry_date & 0x1E0) >> 5);
+	time->year = ((entry_date & 0xFE00) >> 9) + 1980;
+}
+
+// Generates a file name from a dir entry
+static char* generate_full_name(dir_entry* entry) {
+
+	char* name = kcalloc(1, FULL_FILE_NAME_SIZE + 1);
+	char* ret_name = name;
+	char* entry_name = entry->file_name;
+
+	uint8_t j = 0;
+
+	for (j = 0; j < FILE_NAME_SIZE + EXTENTION_SIZE; j++) {
+
+		// if the char isn't null add to name
+		if (entry_name[j]) {
+			*name = entry_name[j];
+			name++;
+		}
+		// add '.' at the end of the name if there is an extention
+		if (j == FILE_NAME_SIZE - 1 && entry_name[FILE_NAME_SIZE]) {
+			*name = '.';
+			name++;
+		}
+	}
+	*name = 0;		// end string with NULL terminator
+
+	return ret_name;
+}
+// Returns if file_name is the same as the entry's name
+static bool compare_names(char* file_name, dir_entry* entry) {
+
+	char* name = generate_full_name(entry);
+	char* save_name = name;
+
+	bool ret = false;
+
+	// compare names
+	while (*file_name && !CHECK_FOR_SEPERATOR(*file_name) && *file_name == *name) { file_name++; name++; }
+
+	ret = (!(*file_name) || CHECK_FOR_SEPERATOR(*file_name)) && !(*name);
+
+	free(save_name);
+
+	return ret;
+}
+
+// Returns the index of a the first free cluster (marked 0 in the FAT table)
+static uint16_t fat_find_free_cluster() {
+
+	for (uint16_t i = HIDDEN_SECTORS; i < SYSTEM_SECTORS; i++) {
+		if (((uint16_t*)_fat)[i] == 0)
+			return i;
+	}
+	return 0;
+}
+
+// Returns a pointer to the last file name in the given path
+char* get_last_file(char* path) {
+
+	char* file = NULL;
+	while (*path) {
+		file = path;
+		while (*path && !CHECK_FOR_SEPERATOR(*path)) { path++; }
+		if (*path)
+			path++;
+	}
+	return file;
+}
+
 // Initializes FAT table & root
 void initialize_fat() {
 
