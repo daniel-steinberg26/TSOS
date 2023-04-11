@@ -95,92 +95,12 @@ void vmmngr_flush_tlb(virtual_addr addr) {
 // Initializes the vmm
 void vmmngr_initialize() {
 
-	int i = 0;
-	unsigned int frame = 0;
-	pt_entry* page = NULL;
-	virtual_addr virt_addr = 0;
-	virtual_addr table_addr = 0;
+	/* at this moment, the current existing paging structurs are as follows:
+	   - the main and only page directory at 0xFFFFF000 virtual
+	   - the identity map table at the directory first entry (0)
+	   - and the kernel table at index 300h in the directory
+	*/
 
-	ptable* ident_map_table = (ptable*)pmmngr_alloc_block();
-	if (!ident_map_table->entries[0])
-		return;
-
-	ptable* kernel_table = (ptable*)pmmngr_alloc_block();
-	if (!kernel_table)
-		return;
-
-	// clear page tables
-	memset(ident_map_table, 0, sizeof(ptable));
-	memset(kernel_table, 0, sizeof(ptable));
-
-	// first 4mb have to be identity mapped
-	for (i = 0, frame = 0; i < ENTRIES; i++, frame += PAGE_SIZE) {
-		// create page with every frame address
-		pt_entry* page = &ident_map_table->entries[i];
-		pte_add_attrib(page, I86_PTE_PRESENT);
-		pte_set_frame(page, frame);
-	}
-
-	// this is the first virtual address after the kernel
-	table_addr = (virtual_addr)(KERNEL_VIRT_ADDR + (uint32_t)&_kernel_end - KERNEL_PHYS_ADDR);
-
-	if (table_addr % PAGE_SIZE != 0)
-		table_addr = (table_addr & ~0xFFF) + PAGE_SIZE;
-
-	// map the kernel's physical memory to 3GB virtual
-	for (frame = KERNEL_PHYS_ADDR, virt_addr = KERNEL_VIRT_ADDR; virt_addr < table_addr; frame += PAGE_SIZE, virt_addr += PAGE_SIZE) {
-		// create page with every frame address
-		pt_entry* page = &kernel_table->entries[PAGE_TABLE_INDEX(virt_addr)];
-		pte_add_attrib(page, I86_PTE_PRESENT);
-		pte_set_frame(page, frame);
-	}
-
-	// map the kernel table and the directory to the addresses after the kernel
-	for (frame = (uint32_t)kernel_table; frame < INITIAL_TABLES * PAGE_SIZE; frame += PAGE_SIZE, table_addr += PAGE_SIZE) {
-		page = &kernel_table->entries[PAGE_TABLE_INDEX(table_addr)];
-		pte_add_attrib(page, I86_PTE_PRESENT);
-		pte_add_attrib(page, I86_PTE_WRITABLE);
-		pte_set_frame(page, frame);
-	}
-
-	// create default pdirectory table
-	pdirectory* dir = (pdirectory*)pmmngr_alloc_block();
-	if (!dir)
-		return;
-	memset(dir, 0, sizeof(pdirectory));
-
-	// add the kernel entry to the directory table
-	pd_entry* kernel_entry = &dir->entries[PAGE_DIRECTORY_INDEX(KERNEL_VIRT_ADDR)];
-	pde_set_frame(kernel_entry, (uint32_t)kernel_table);
-	pde_add_attrib(kernel_entry, I86_PDE_PRESENT);
-	pde_add_attrib(kernel_entry, I86_PDE_WRITABLE);
-
-	// add the identity map page table to the directory table
-	pd_entry* first_phys_entry = &dir->entries[PAGE_DIRECTORY_INDEX(0x0)];
-	pde_set_frame(first_phys_entry, (uint32_t)ident_map_table);
-	pde_add_attrib(first_phys_entry, I86_PDE_PRESENT);
-	pde_add_attrib(first_phys_entry, I86_PDE_WRITABLE);
-
-	// switch page directory
-	vmmngr_switch_pdirectory(dir);
-
-	// assign the virtual address only to _cur_directory 
-	_cur_directory = (pdirectory*)(table_addr - PAGE_SIZE);
-
-	// enable paging
-	__asm__ __volatile__("mov %%cr0, %%eax\n" "or $0x80000000, %%eax\n" "mov %%eax, %%cr0" :::);
-
-	// jump to new kernel location
-	void* address = (void*)((&& lable) + KERNEL_VIRT_ADDR - KERNEL_PHYS_ADDR);
-
-	goto* address;
-
-lable:
-	printf("%d", 0);
-	remove_char();
-
-	// free first 4mb except the initial tables
-	for (i = INITIAL_TABLES; i < ENTRIES; i++) {
-		vmmngr_free_page(&ident_map_table->entries[i]);
-	}
+	// free the identity mapping
+	_cur_directory->entries[0] = I86_PDE_WRITABLE;
 }
