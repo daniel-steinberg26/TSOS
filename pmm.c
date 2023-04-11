@@ -58,7 +58,6 @@ static int32_t map_first_free_sequence(size_t size) {
 			else
 				size_counter = 0;
 		}
-		size_counter = 0;
 	}
 	return -1;
 }
@@ -66,8 +65,8 @@ static int32_t map_first_free_sequence(size_t size) {
 // Initilaizes the pmm
 void pmmngr_initialize() {
 
-	uint32_t first = (uint32_t)&_kernel_start / BLOCK_SIZE;
-	uint32_t end = (uint32_t)&_kernel_end / BLOCK_SIZE;
+	uint32_t first = KERNEL_PHYS_ADDR / BLOCK_SIZE;
+	uint32_t end = first + ((uint32_t)&_kernel_end - (uint32_t)&_kernel_start) / BLOCK_SIZE;
 
 	if (((uint32_t)&_kernel_end - (uint32_t)&_kernel_start) % BLOCK_SIZE)
 		end++;
@@ -76,6 +75,12 @@ void pmmngr_initialize() {
 	for (uint32_t i = first; i <= end; i++) {
 		map_set(i);
 	}
+	
+	map_set(VGA / BLOCK_SIZE);			// mark the VGA as used
+	map_set(STACK / BLOCK_SIZE);		// mark the stack as used
+	map_set(0);							// mark 0x0 address
+	map_set(KERNEL_TABLE / BLOCK_SIZE);	// mark kernel table
+	map_set(PD_PHYS_ADDR / BLOCK_SIZE);	// mark page directory
 
 	_pmmngr_used_blocks = end - first + 1;
 }
