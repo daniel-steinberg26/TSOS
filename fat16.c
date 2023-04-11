@@ -5,3 +5,494 @@ void* _fat = NULL;
 void* _root = NULL;
 
 uint16_t _root_entries = 0;
+
+
+// Initializes FAT table & root
+void initialize_fat() {
+
+	_fat = (void*)(vmmngr_map_page(NULL, FAT_SIZE / BLOCK_SIZE, 0));
+	_root = (void*)(vmmngr_map_page(NULL, ROOT_SIZE / BLOCK_SIZE, 0));
+
+	// load the fat and the root from the disk
+	fat_read(_fat);
+	root_read(_root);
+
+	// in case there is no fat on the disk (first run)
+	if (((uint16_t*)_fat)[0] != FAT_SIGNATURE) {
+		memset(_fat, 0, FAT_SIZE);
+		memset(_root, 0, ROOT_SIZE);
+		fat_setup();
+		return;
+	}
+	else {
+		// count root entries
+		for (uint16_t i = 0; i < ROOT_ENTRIES; i++) {
+			if ((((dir_entry*)_root) + i)->file_name[0])
+				_root_entries++;
+		}
+	}
+}
+
+// Sets up the FAT (assigns initial values)
+void fat_setup() {
+
+	// set boot sector sectors
+	for (uint16_t i = 0; i < FAT_SECTOR_OFFSET; i++) {
+		((uint16_t*)_fat)[i] = FAT_SIGNATURE;
+	}
+
+	// set FAT & root sectors
+	for (uint16_t i = FAT_SECTOR_OFFSET; i < ROOT_SECTOR_OFFSET + SECTORS_IN_ROOT; i++) {
+		((uint16_t*)_fat)[i] = i + 1;
+	}
+	((uint16_t*)_fat)[FAT_SECTOR_OFFSET + SECTORS_IN_FAT - 1] = EOF;
+	((uint16_t*)_fat)[ROOT_SECTOR_OFFSET + SECTORS_IN_ROOT - 1] = EOF;
+
+	// write to disk
+	fat_write(_fat);
+}
+
+// Creates and sets a dir entry for the file, adds it at the given path and returns it
+dir_entry* create_file(char* name, char* path, uint8_t attributes) {
+
+	cmos_time time = read_rtc();
+	dir_entry* file_entry = kcalloc(1, DIR_ENTRY_SIZE);
+	dir_entry* containing_directory = NULL;
+	dir_entry* directory_entry = NULL;
+
+	directory_entry = get_dir_entry(path, &containing_directory);	// get the wanted directory to store the file
+
+	// check for error
+	if (!directory_entry || (directory_entry->file_name[0] && !(directory_entry->attributes & DIRECTORY))) {
+		printf("Error: path doesn't exist\n");
+		free(file_entry);
+		file_entry = NULL;
+	}
+	else {
+		// set the entry's fields
+		set_name(name, file_entry);
+		file_entry->attributes = attributes;
+		set_time(time, file_entry);
+		file_entry->first_cluster = fat_find_free_cluster();
+
+		// in case of zero free disk space
+		if (!file_entry->first_cluster) {
+			printf("Error: not enough disk space\n");
+			free(file_entry);
+			file_entry = NULL;
+		}
+		else {
+			// mark cluster as used
+			((uint16_t*)_fat)[file_entry->first_cluster] = EOF;
+			fat_update(_fat, file_entry->first_cluster);
+			clean_cluster(file_entry->first_cluster);
+
+			// check for root
+			if (!directory_entry->file_name[0])
+				directory_entry->first_cluster = ROOT_SECTOR_OFFSET;
+
+			// in case insert failed
+			if (!insert_file(directory_entry, file_entry)) {
+
+				if (!directory_entry->file_name[0])
+					printf("Error: root is full\n");
+				else
+					printf("Error: not enough disk space\n");
+
+				free(file_entry);
+				file_entry = NULL;
+			}
+			// in case the path doesn't belong to the root
+			else if (directory_entry->file_name[0])
+				update_dir_size(containing_directory, path, true);
+			else
+				_root_entries++;	// update root entries number
+		}
+		free(directory_entry);
+	}
+	free(containing_directory);
+
+	return file_entry;
+}
+
+// Creates a file (with the function above) and sets its directory flag
+dir_entry* create_directory(char* name, char* path, uint8_t attributes) {
+	return create_file(name, path, attributes | DIRECTORY);
+}
+
+// Deletes a file (specified in path) - from its directory and from the FAT table
+void delete_file(char* path) {
+
+	dir_entry* directory_entry = NULL;
+	dir_entry* containing_directory = NULL;
+	void* buffer = NULL;
+	char* name = NULL;
+	uint16_t sector = 0;
+	uint16_t i = 0;
+
+	// extract the file's name from the path
+	name = get_last_file(path);
+
+	if (name != path)
+		*(name - 1) = 0;	// "remove" last file in path
+
+	else {
+		i = path[0];		// make path seems empty
+		path[0] = 0;
+	}
+
+	directory_entry = get_dir_entry(path, &containing_directory);	// get the file's containing directory
+
+	// check for error
+	if (!directory_entry)
+		printf("Error: path doesn't exist\n");
+
+	// check for root
+	else if (directory_entry->file_name[0] == 0) {
+
+		// for each dir_entry check if its name is the wanted one
+		for (i = 0; i < ROOT_ENTRIES; i++) {
+
+			if (compare_names(name, ((dir_entry*)_root) + i)) {
+				free_file(((dir_entry*)_root) + i);
+				memset(((dir_entry*)_root) + i, 0, DIR_ENTRY_SIZE);		// remove the wanted dir_entry from its directory
+				root_update(_root, i);									// update root on disk
+				break;
+			}
+		}
+
+		// in case the file isn't in the root
+		if (i == ROOT_ENTRIES)
+			printf("Error: path doesn't exist\n");
+		else
+			_root_entries--;	// update root entries number
+	}
+	else {
+
+		buffer = kcalloc(1, SECTOR_SIZE);
+		sector = directory_entry->first_cluster;
+
+		while (sector != EOF) {
+
+			// Read directory entries
+			ata_read(sector, 1, buffer);
+
+			// for each dir_entry check if its name is the wanted one
+			for (i = 0; i < SECTOR_SIZE / DIR_ENTRY_SIZE; i++) {
+
+				if (compare_names(name, ((dir_entry*)buffer) + i)) {
+					free_file(((dir_entry*)buffer) + i);
+					memset(((dir_entry*)buffer) + i, 0, DIR_ENTRY_SIZE);	// remove the wanted dir_entry from its directory
+					ata_write(sector, 1, buffer);							// update disk
+					break;
+				}
+			}
+
+			// in case the file isn't in this sector
+			if (i == SECTOR_SIZE / DIR_ENTRY_SIZE)
+				sector = ((uint16_t*)_fat)[sector];		// go to the next cluster of the directory
+
+			else {
+				update_dir_size(containing_directory, path, false);
+				break;
+			}
+		}
+
+		free(buffer);
+
+		if (sector == EOF)
+			printf("Error: path doesn't exist\n");
+	}
+
+	if (name != path)
+		*(name - 1) = '/';				// "restore" last file in path
+	else
+		path[0] = (char)i;
+
+	free(directory_entry);
+	free(containing_directory);
+}
+
+// Deletes a directory (specified in path) - from its directory and from the FAT table
+// and all of the files and subdirectories inside it
+void delete_directory(char* path) {
+
+	dir_entry* entry = NULL;
+	dir_entry* directory_entry = get_dir_entry(path, NULL);
+	uint32_t path_len = strlen(path);
+	void* buffer = NULL;
+	char* name = kcalloc(1, path_len + 1 + FULL_FILE_NAME_SIZE + 1);
+	char* entry_name = NULL;
+	uint16_t sector = 0;
+	uint16_t i = 0;
+
+	// check for error
+	if (!directory_entry)
+		printf("Error: path doesn't exist\n");
+
+	// check for root
+	else if (directory_entry->file_name[0] == 0)
+		printf("Error: the root can not be deleted\n");
+
+	// check for file instead of a directory
+	else if (!(directory_entry->attributes & DIRECTORY))
+		printf("Error: the path represents a file\n");
+
+	else {
+
+		buffer = kcalloc(1, SECTOR_SIZE);
+		sector = directory_entry->first_cluster;
+
+		while (sector != EOF) {
+
+			// Read directory entries
+			ata_read(sector, 1, buffer);
+
+			// for each dir_entry check if its name is the wanted one
+			for (i = 0; i < SECTOR_SIZE / DIR_ENTRY_SIZE; i++) {
+
+				entry = (((dir_entry*)buffer) + i);
+
+				if (entry->attributes & DIRECTORY) {
+					memcpy(name, path, path_len + 1);			// copy path to name
+					entry_name = generate_full_name(entry);		// get the entry's name
+					name[path_len] = '/';						// add seperator
+					name[path_len + 1] = 0;						// add null terminator
+					strcat(name, entry_name);					// add entry's name to the path (name)
+					delete_directory(name);
+					free(entry_name);
+				}
+				else if (entry->file_name[0])
+					free_file(entry);
+			}
+
+			sector = ((uint16_t*)_fat)[sector];		// go to the next cluster of the directory
+		}
+
+		free(buffer);
+		delete_file(path);		// delete the directory itself
+	}
+
+	free(name);
+	free(directory_entry);
+}
+
+void update_dir_size(dir_entry* dir, char* name, bool inc) {}
+
+// Inserts a file (its dir_entry) into a directory (on disk)
+bool insert_file(dir_entry* dir, dir_entry* file) {
+
+	void* buffer = kcalloc(1, SECTOR_SIZE);
+	uint16_t sector = dir->first_cluster;
+	uint16_t former_sector = 0;
+	uint8_t i = 0;
+	bool success = true;
+
+	while (sector != EOF) {
+
+		// Read directory entries
+		ata_read(sector, 1, buffer);
+
+		for (i = 0; i < SECTOR_SIZE / DIR_ENTRY_SIZE; i++) {
+			if (!(((dir_entry*)buffer)[i].file_name[0]))        // in case the dir entry is empty
+				break;
+		}
+
+		if (i < SECTOR_SIZE / DIR_ENTRY_SIZE) {
+			memcpy((dir_entry*)buffer + i, file, DIR_ENTRY_SIZE);    // add file to dir on the buffer
+			ata_write(sector, 1, buffer);                            // write the edited buffer to the disk
+			if (dir->first_cluster == ROOT_SECTOR_OFFSET)
+				memcpy(_root + (sector - ROOT_SECTOR_OFFSET) * SECTOR_SIZE, buffer, SECTOR_SIZE);    // update RAM root
+			break;
+		}
+
+		former_sector = sector;
+		sector = ((uint16_t*)_fat)[former_sector];        // go to the next cluster of the directory
+	}
+
+	// in case there isn't enough space in the directory
+	if (sector == EOF && dir->first_cluster != ROOT_SECTOR_OFFSET) {
+		sector = fat_find_free_cluster();
+		if (sector == 0)
+			success = false;
+		else {
+			((uint16_t*)_fat)[former_sector] = sector;
+			((uint16_t*)_fat)[sector] = EOF;
+			clean_cluster(sector);
+		}
+	}
+	// in case the root is full
+	else if (sector == EOF && dir->first_cluster == ROOT_SECTOR_OFFSET)
+		success = false;
+
+	free(buffer);
+	return success;
+}
+
+//Releases all the clusters of a file
+void free_file(dir_entry* entry) {
+
+	uint16_t cluster = entry->first_cluster;
+	uint16_t next_cluster = 0;
+
+	while (cluster != EOF) {
+		next_cluster = ((uint16_t*)_fat)[cluster];	// get next cluster
+		((uint16_t*)_fat)[cluster] = 0;				// mark cluster as free
+		cluster = next_cluster;
+	}
+}
+
+// Returns the dir_entry of the last specified file/directory in path.
+// *If its the root, the dir_entry is zeroed
+// if 'containing_dir' isn't null - it will be set to point to the
+// containing directory of the wanted file
+dir_entry* get_dir_entry(char* path, dir_entry** containing_dir) {
+
+	char* dir = path;
+
+	void* buffer = kcalloc(1, SECTOR_SIZE);
+
+	dir_entry* entry = kcalloc(1, DIR_ENTRY_SIZE);
+	dir_entry* ret_entry = kcalloc(1, DIR_ENTRY_SIZE);
+
+	if (containing_dir)
+		*containing_dir = kcalloc(1, DIR_ENTRY_SIZE);
+
+	uint16_t sector = ROOT_SECTOR_OFFSET;
+	uint8_t i = 0;
+
+	while (*dir) {
+
+		// in case end of file was reached - meaning the path doesn't exist
+		if (sector == EOF) {
+			//printf("path: %s, ret entry null\n", path);
+			free(ret_entry);
+			ret_entry = NULL;
+			break;
+		}
+		//printf("null\n");
+		// Read directory entries
+		ata_read(sector, 1, buffer);
+
+		// for each dir_entry check if its name is the wanted one
+		for (i = 0; i < SECTOR_SIZE / DIR_ENTRY_SIZE; i++) {
+
+			if (compare_names(dir, ((dir_entry*)buffer) + i)) {
+				memcpy(entry, ((dir_entry*)buffer) + i, DIR_ENTRY_SIZE);
+				break;
+			}
+		}
+
+		// in case the file isn't in this sector
+		if (i == SECTOR_SIZE / DIR_ENTRY_SIZE)
+			sector = ((uint16_t*)_fat)[sector];		// go to the next cluster of the directory
+
+		else {
+			// promote dir to the next file in the path
+			while (*dir && !CHECK_FOR_SEPERATOR(*dir)) { dir++; }
+
+			if (CHECK_FOR_SEPERATOR(*dir))
+				dir++;
+
+			// in case the file is a directory
+			if (entry->attributes & DIRECTORY) {
+				// in case the containing dir is wanted and the end of the path was reached
+				if (!(*dir) && containing_dir)
+					memcpy(*containing_dir, ret_entry, DIR_ENTRY_SIZE);
+
+				memcpy(ret_entry, entry, DIR_ENTRY_SIZE);	// keep it as the last specified directory
+				sector = entry->first_cluster;				// search in this directory
+			}
+			// in case its a file
+			else {
+				// in case the file isn't the last specifeid on the path - error 
+				if (*dir)
+					sector = EOF;
+				else {
+					// in case the containing dir is wanted
+					if (containing_dir)
+						memcpy(*containing_dir, ret_entry, DIR_ENTRY_SIZE);
+					memcpy(ret_entry, entry, DIR_ENTRY_SIZE);
+				}
+				break;
+			}
+
+		}
+	}
+
+	// free allocated memory
+	free(buffer);
+	free(entry);
+
+	return ret_entry;
+}
+
+// Prints a file's info
+void print_file(dir_entry* file) {
+	cmos_time time;
+	get_date(&time, file->creation_date);
+	get_time(&time, file->creation_time);
+	printf("name: %s  |  ext: %s  |  date: %s  |  time: %s\n", file->file_name, file->extention, dtoa(time), ttoa(time));
+}
+
+// Sorts the list of names in alphabetical order
+static void sort_files(char** files, uint16_t count) {
+
+	char* file = NULL;
+	for (uint16_t i = 0; i < count - 1; i++) {
+		for (uint16_t j = 0; j < count - i - 1; j++) {
+			if (strcmp(files[j], files[j + 1]) == 1) {
+				file = files[j + 1];
+				files[j + 1] = files[j];
+				files[j] = file;
+			}
+		}
+	}
+}
+
+// Generates and returns the array of files in the directory that 'dir_path' points to
+char** get_files(char* dir_path, uint16_t* count)
+{
+	dir_entry* directory = get_dir_entry(dir_path, NULL);
+	char** files = NULL;
+	char* file_name = NULL;
+	void* buffer = NULL;
+	uint16_t sector = directory->first_cluster;
+
+	if (!directory)
+		return NULL;
+
+	*count = directory->file_name[0] ? directory->size / DIR_ENTRY_SIZE : _root_entries;	// get files' num
+
+	files = kcalloc(*count, sizeof(char*));
+	buffer = directory->file_name[0] ? kmalloc(SECTOR_SIZE) : _root - SECTOR_SIZE;
+
+	do {
+		if (directory->file_name[0])
+			ata_read(sector, 1, buffer);
+		else
+			buffer += SECTOR_SIZE;
+
+		for (uint16_t i = 0, offset = 0; offset < SECTOR_SIZE / DIR_ENTRY_SIZE; offset++) {
+
+			// if the dir_entry exists
+			if ((((dir_entry*)buffer) + offset)->file_name[0]) {
+
+				// generate a full file name from it and add it to the array
+				file_name = generate_full_name(((dir_entry*)buffer) + offset);
+				files[i] = file_name;
+				i++;
+				if (*count == i) {
+					sort_files(files, *count);
+					return files;
+				}
+			}
+		}
+		sector = ((uint16_t*)_fat)[sector];
+
+	} while (sector != EOF);
+
+	sort_files(files, *count);	// sort the list
+
+	return files;
+}
