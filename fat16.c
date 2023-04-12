@@ -436,7 +436,9 @@ void delete_directory(char* path) {
 	free(directory_entry);
 }
 
-void update_dir_size(dir_entry* dir, char* name, bool inc) {}
+void update_dir_size(dir_entry* dir, char* name, bool inc) {
+	
+}
 
 // Inserts a file (its dir_entry) into a directory (on disk)
 bool insert_file(dir_entry* dir, dir_entry* file) {
@@ -655,7 +657,7 @@ char** get_files(char* dir_path, uint16_t* count)
 	return files;
 }
 
-void update_file_size(dir_entry* dir, char* path, size_t change, uint16_t new_sector, char* new_name) {
+void update_file_entry(dir_entry* dir, char* path, size_t change, uint16_t new_sector, char* new_name) {
 	void* buffer = path;
 	char* name = NULL;
 	uint16_t sector = dir->first_cluster;
@@ -766,7 +768,7 @@ void edit_file(char* path, char* new_buffer) {
 	uint16_t new_buffer_size = strlen(new_buffer) / SECTOR_SIZE + (strlen(new_buffer) % SECTOR_SIZE ? 1 : 0);
 	uint16_t old_buffer_size = file_dir_entry->size / SECTOR_SIZE + (file_dir_entry->size % SECTOR_SIZE ? 1 : 0);
 
-	update_file_size(containing_dir, path, strlen(new_buffer) - file_dir_entry->size, 0, NULL);
+	update_file_entry(containing_dir, path, strlen(new_buffer) - file_dir_entry->size, 0, NULL);
 
 	// finds the last cluster in order to rearrange the amount of clusters if needed
 	if (new_buffer_size - old_buffer_size > 0) { // if new buffer is bigger, we need to add clusters
@@ -916,7 +918,7 @@ void move_file(char* path, char* new_path) {
 	// update the size and the first cluster in the new dir entry to the values in the old dir entry
 	entry = get_dir_entry(full_path, &directory);
 	if (!entry) { free(full_path); free(old_dir_entry); free(new_dir_entry); free(name); }
-	update_file_size(directory, full_path, old_dir_entry->size, old_dir_entry->first_cluster, NULL);
+	update_file_entry(directory, full_path, old_dir_entry->size, old_dir_entry->first_cluster, NULL);
 
 	free(full_path);
 	free(name);
@@ -978,7 +980,7 @@ void copy_file(char* path, char* copy_path) {
 
 	// get the directory dir entry of the file in order to update the size of the file
 	dst_containing_dir = get_dir_entry(copy_path, NULL);
-	update_file_size(dst_containing_dir, full_path, file_dir_entry->size, 0, NULL);
+	update_file_entry(dst_containing_dir, full_path, file_dir_entry->size, 0, NULL);
 
 	// put EOF in the last sector
 	((uint16_t*)_fat)[prev_copy_sector] = EOF;
