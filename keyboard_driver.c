@@ -6,6 +6,9 @@ extern void irq_keyboard();
 
 static bool _shift = false;
 static bool _capslock = false;
+static bool _read = false;
+static uint16_t _index = 0;
+static char* _string = NULL;
 
 const char keyboard[128] = {
 
@@ -85,22 +88,45 @@ void keyboard_handler() {
 		case CAPSLOCK:
 			_capslock = !_capslock;
 			break;
-
-		case DELETE:
-			remove_char();
-			break;
 	}
 
 	// in case of released / special key signal
-	if (code & RELEASED_BIT || !keyboard[code] || code == DELETE) {
+	if (code & RELEASED_BIT || !keyboard[code]) {
 		eoi();
 		return;
 	}
-	
-	// in case of a captial letter
-	if ((_capslock || _shift) && keyboard[code] >= keyboard[KEY_A] && keyboard[code] <= keyboard[KEY_Z])
-		printf("%c", keyboard[code] - SMALL_CAPITAL_DIF);
-	else
-		printf("%c", keyboard[code]);
+
+	if (_read) {
+
+		if (code == DELETE && _index > 0) {
+			_index--;
+			_string[_index] = 0;
+			remove_char();
+		}
+		// in case of a captial letter
+		else if ((_capslock || _shift) && keyboard[code] >= keyboard[KEY_A] && keyboard[code] <= keyboard[KEY_Z])
+			_string[_index] = keyboard[code] - SMALL_CAPITAL_DIF;
+
+		else
+			_string[_index] = keyboard[code];
+
+		if (code != DELETE) {
+			printf("%c", _string[_index]);
+			_index++;
+		}
+	}
 	eoi();
+}
+
+// Reads some chars until recieved an enter ('\n')
+char* read_string() {
+	_index = 0;
+	_string = kcalloc(1, MAX_PATH_LEN);
+	_read = true;
+	
+	while(_index == 0 || _string[_index - 1] != '\n') {}
+	
+	_string[_index - 1] = 0;
+	_read = false;
+	return _string;
 }

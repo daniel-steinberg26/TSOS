@@ -2,10 +2,13 @@
 #define KEYBOARD_DRIVER_H
 
 #include "idt.h"
+#include "heap.h"
 
 
 #define RELEASED_BIT	  0x80
 #define SMALL_CAPITAL_DIF 0x20
+
+#define MAX_PATH_LEN 0x80
 
 enum KEYBOARD_ENCODER_IO {
 	KEYBOARD_ENC_INPUT_BUFF = 0x60,
@@ -55,5 +58,8 @@ void keyboard_enc_send_cmd(uint8_t cmd);
 
 // Handles a signal from the keyboard
 void keyboard_handler();
+
+// Reads some chars until recieved an enter ('\n')
+char* read_string();
 
 #endif
