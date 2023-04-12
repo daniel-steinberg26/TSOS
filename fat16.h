@@ -68,7 +68,7 @@ typedef struct dir_entry {
 
 	size_t size;
 
-} __attribute__((packed)) dir_entry;
+} dir_entry __attribute__((packed));
 
 
 // Initializes FAT table & root
