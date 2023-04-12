@@ -15,6 +15,41 @@ static char* get_next_parameter(char* cmd) {
 	return cmd;
 }
 
+/* Conects the addition path to the current one in a new var and returns a pointer to it.
+ * ".." represents the former directory.
+ * Input: the path addition.
+ * Output: composed path (current '+' addition).
+ */
+static char* generate_path(char* path) {
+
+	char* reg_path = kcalloc(1, MAX_PATH_LEN);
+	char* temp = NULL;
+	uint8_t i = _index;
+	strcat(reg_path, _cur_path);
+
+	while (*path) {
+
+		if (strcmptil(path, "..", '/')) {
+			if (i != ROOT_LEN) {
+				temp = get_last_file(reg_path);
+				*(temp - 1) = 0;
+				i = (uint8_t)(temp - reg_path - 1);
+			}
+			path += *(path + 2) ? 3 : 2;
+		}
+		else {
+			strcat(reg_path, "/");
+			temp = strcattil(reg_path, path, '/');
+			i += (uint8_t)(temp - path + 1);		// increase index accordingly
+			path = temp + (*temp ? 1 : 0);			// advance path
+		}
+	}
+	if (i == ROOT_LEN)
+		reg_path[i + 1] = 0;
+
+	return reg_path;
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 
