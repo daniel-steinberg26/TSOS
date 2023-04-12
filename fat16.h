@@ -107,6 +107,9 @@ void move_file(char* path, char* new_path);
 //This function copy a file to a new path
 void copy_file(char* path, char* copy_path);
 
+// this function read the file content
+void* read_file(char* path);
+
 // Returns the dir_entry of the last specified file/directory in path.
 // *If its the root, the dir_entry is zeroed
 // if 'containing_dir' isn't null - it will be set to point to the
