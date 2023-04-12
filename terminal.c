@@ -103,6 +103,77 @@ static void cd(char* cmd) {
 	}
 }
 
+/* Prints the files' names of a directory according to the parameter recieved.
+ * Input: the command recieved.
+ * Output: none.
+ */
+static void ls(char* cmd) {
+
+	char* par = get_next_parameter(cmd);
+	char* next_par = NULL;
+	char* path = NULL;
+	char** files = NULL;
+	uint16_t count = 0;
+	uint8_t par_num = count_parameters(cmd);
+
+	if (_index == ROOT_LEN)
+		*(_cur_path + ROOT_LEN + 1) = 0;
+
+	if (par_num == 0)
+		par = _cur_path + _index;
+
+	do {
+
+		count = 0;
+		next_par = get_next_parameter(par);
+
+		if (*next_par)
+			*(next_par - 1) = 0;	// replace space with NULL terminator
+
+		path = generate_path(par);
+		files = get_files(path + ROOT_LEN + 1, &count);
+
+		if (!files) {
+			if (count == 2 && par_num > 1)
+				printf("%s:\n\n", par);
+			else if (count == 1)
+				printf("Error: %s: Not a directory\n", path);
+			else if (count == 0)
+				printf("Error: %s: No such file or directory\n", path);
+		}
+
+		else {
+
+			if (par_num > 1)
+				printf("%s:\n", par);
+
+			for (uint16_t i = 0; i < count; i++) {
+
+				printf("%s", files[i]);
+				for (uint8_t j = FULL_FILE_NAME_SIZE - strlen(files[i]); j > 0; j--)
+					printf(" ");
+
+				if (i % 4 == 3)
+					printf("\n");
+				else if (i < count - 1)
+					printf("  |  ");
+				free(files[i]);
+			}
+
+			if (par_num > 1)
+				printf("\n");
+
+			printf("\n");
+		}
+
+		if (*next_par)
+			*(next_par - 1) = SPACE;	// restore space
+
+		par = next_par;
+		free(path);
+	} while (*par);
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 
