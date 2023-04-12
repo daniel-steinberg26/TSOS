@@ -15,6 +15,16 @@ static char* get_next_parameter(char* cmd) {
 	return cmd;
 }
 
+// Counts how many parameters the command recieved
+static uint8_t count_parameters(char* cmd) {
+	
+	uint8_t count = 0;
+
+	for (char* par = get_next_parameter(cmd); *par; count++, par = get_next_parameter(par)) {}
+
+	return count;
+}
+
 /* Conects the addition path to the current one in a new var and returns a pointer to it.
  * ".." represents the former directory.
  * Input: the path addition.
@@ -48,6 +58,49 @@ static char* generate_path(char* path) {
 		reg_path[i + 1] = 0;
 
 	return reg_path;
+}
+
+/* Navigates to a directory according to the parameter recieved.
+ * If succeeded it changes the current path, else it prints an error message.
+ * Input: the command recieved.
+ * Output: none.
+ */
+static void cd(char* cmd) {
+
+	uint8_t par_num = count_parameters(cmd);
+	
+	if (par_num > 1)
+		printf("Error: too many arguments entered\n");
+	
+	// no arguments - return to root
+	else if (par_num == 0) {
+		_index = ROOT_LEN;
+		_cur_path[_index] = 0;
+	}
+	else {
+		// add the parameter to the current path
+		char* par = get_next_parameter(cmd);
+		char* path = generate_path(par);
+		dir_entry* entry = get_dir_entry(path + ROOT_LEN + 1, NULL);	// search the new path
+		
+		// if doesn't exist
+		if (!entry)
+			printf("Error: %s: No such file or directory\n", path);
+		else {
+			// if the path leads to a file
+			if (entry->file_name[0] && !(entry->attributes & DIRECTORY))
+				printf("Error: %s: Not a directory\n", path);
+			else {
+				_index = strlen(path) + 1;
+				par = _cur_path;
+				_cur_path = path;
+				path = par;
+			}
+			free(entry);
+		}
+		free(path);
+		_cur_path[_index] = 0;	// delimit new path or separate it from the added parameter
+	}
 }
 
 // Executes a command
