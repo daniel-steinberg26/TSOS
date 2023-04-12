@@ -617,12 +617,24 @@ char** get_files(char* dir_path, uint16_t* count)
 	char** files = NULL;
 	char* file_name = NULL;
 	void* buffer = NULL;
-	uint16_t sector = directory->first_cluster;
+	uint16_t sector = 0;
 
 	if (!directory)
 		return NULL;
 
+	if (directory->file_name[0] && !(directory->attributes & DIRECTORY)) {
+		*count = 1;
+		free(directory);
+		return NULL;
+	}
+	sector = directory->first_cluster;
+
 	*count = directory->file_name[0] ? directory->size / DIR_ENTRY_SIZE : _root_entries;	// get files' num
+
+	if (*count == 0) {
+		*count = 2;
+		return NULL;
+	}
 
 	files = kcalloc(*count, sizeof(char*));
 	buffer = directory->file_name[0] ? kmalloc(SECTOR_SIZE) : _root - SECTOR_SIZE;
@@ -651,6 +663,9 @@ char** get_files(char* dir_path, uint16_t* count)
 		sector = ((uint16_t*)_fat)[sector];
 
 	} while (sector != EOF);
+
+	if (directory->file_name[0])
+		free(buffer);
 
 	sort_files(files, *count);	// sort the list
 
