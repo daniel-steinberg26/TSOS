@@ -8,8 +8,8 @@
 #define WHITE 15
 #define EMPTY ((uint16_t)WHITE << 8 | 0)
 
-#define SCREEN 0xB8000
-#define SCREEN_END 0xB8FA0
+#define SCREEN 0xC03FF000
+#define SCREEN_END 0xC03FFFA0
 
 #define MAX_COLS 80
 #define MAX_ROWS 25

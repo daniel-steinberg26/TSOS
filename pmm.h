@@ -8,6 +8,14 @@
 #define MAX 32736
 #define FOUR_BYTES 32
 
+#define STACK 0x8F000
+#define VGA 0xB8000
+
+#define KERNEL_PHYS_ADDR 0x100000
+
+#define KERNEL_TABLE 0x1002000
+#define PD_PHYS_ADDR 0x1000000
+
 
 extern uint32_t _kernel_start;
 extern uint32_t _kernel_end;

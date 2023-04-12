@@ -56,6 +56,7 @@ main:
 %include "stdio.asm"
 %include "GDT.asm"
 %include "ata.asm"
+%include "paging.asm"
 
 
 ; variables
@@ -84,13 +85,14 @@ stage3:
     call print32
     
 load_stage3:
-
-    mov ebx, 40
+    
+    mov ebx, 100
     mov ecx, 122h
     mov edi, 0x100000
     call ata_read_s
+    
+    call init_paging
 
-    jmp 0x100000
     jmp $
 
 

@@ -35,9 +35,6 @@ bool pde_is_user(pd_entry entry);
 // Returns if a page table contains 4mb sized pages
 bool pde_is_4mb(pd_entry entry);
 
-// Enables global pages
-void pde_enable_global(pd_entry entry);
-
 // Returns a page's frame address
 uint32_t pde_get_addr(pd_entry entry);
 
