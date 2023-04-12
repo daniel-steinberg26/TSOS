@@ -1,7 +1,10 @@
-all: makeImg 
+all: clean makeImg 
 		qemu-system-x86_64 tsos.img
 
-debug: makeImg
+run:
+		qemu-system-x86_64 tsos.img -monitor stdio
+
+debug: clean makeImg
 		qemu-system-x86_64 -hda tsos.img -monitor stdio
 		
 clean:
@@ -20,8 +23,8 @@ boot0.bin : boot0.asm
 boot1.bin : boot1.asm
 		nasm -f bin boot1.asm -o boot1.bin	
 
-kernel.bin : initial_kernel.o kernel.o gdt.o isr.o irq.o idt.o utils.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o keyboard_driver.o heap.o
-		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o isr.o irq.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o keyboard_driver.o heap.o -lgcc
+kernel.bin : initial_kernel.o kernel.o gdt.o isr.o irq.o idt.o utils.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o keyboard_driver.o heap.o ata.o fat16.o
+		i686-elf-gcc -T linker.ld -o kernel.bin -ffreestanding -nostdlib initial_kernel.o kernel.o utils.o gdt.o idt.o isr.o irq.o pmm.o pic.o screenDriver.o pte.o pde.o vmm.o clock.o hal.o keyboard_driver.o heap.o ata.o fat16.o -lgcc
 
 kernel.o : kernel.c
 		i686-elf-gcc -c kernel.c -o kernel.o -std=gnu99 -ffreestanding -Wall -Wextra
@@ -61,9 +64,15 @@ pic.o : pic.c
 
 keyboard_driver.o : keyboard_driver.c
 		i686-elf-gcc -c keyboard_driver.c -o keyboard_driver.o -std=gnu99 -ffreestanding -Wall -Wextra
-		
+
 heap.o : heap.c
 		i686-elf-gcc -c heap.c -o heap.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+ata.o : ata.c
+		i686-elf-gcc -c ata.c -o ata.o -std=gnu99 -ffreestanding -Wall -Wextra
+
+fat16.o : fat16.c
+		i686-elf-gcc -c fat16.c -o fat16.o -std=gnu99 -ffreestanding -Wall -Wextra
 
 initial_kernel.o : initial_kernel.asm
 		nasm initial_kernel.asm -f elf32 -o initial_kernel.o

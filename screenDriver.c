@@ -19,7 +19,7 @@ void put_char(const uint8_t color, unsigned char c) {
 	if (c == '\n') {
 		move_cursor(0, _cursor_y + 1);
 	}
-	else if ((int)_cur_pos_addr != SCREEN_END) {
+	else if ((int)_cur_pos_addr != SCREEN_END && c != 0xD) {
 		*_cur_pos_addr = (uint16_t)color << 8 | c;
 		move_cursor((_cursor_x + 1) % MAX_COLS, _cursor_y + ((_cursor_x + 1) / MAX_COLS));
 	}

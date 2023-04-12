@@ -57,6 +57,21 @@ char* strcat(char* dest, const char* src) {
 	for (uint32_t i = 0; i < src_len; i++) {
 		dest[dest_len + i] = src[i];
 	}
+	dest[dest_len + src_len] = 0;
 
 	return dest;
+}
+
+// Compares two strings and returns 0 if the strings are the same
+int32_t strcmp(const char* str1, const char* str2) {
+
+	while (*str1 && *str2 && *str1 == *str2) { str1++; str2++; }
+
+	if (*str1 > * str2)
+		return 1;
+	
+	if (*str1 < * str2)
+		return -1;
+
+	return 0;
 }

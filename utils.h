@@ -26,4 +26,7 @@ char* itoa(unsigned int value, size_t base);
 // Copies the src string to the end of dest
 char* strcat(char* dest, const char* src);
 
+// Compares two strings and returns 0 if the strings are the same
+int32_t strcmp(const char* str1, const char* str2);
+
 #endif
