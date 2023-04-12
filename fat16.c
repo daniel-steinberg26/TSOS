@@ -699,3 +699,51 @@ static void free_clusters(uint16_t cluster, uint16_t clusters_to_free, uint16_t*
 		fat_update(_fat, cluster);
 	}
 }
+
+/*
+this function edit files - when need to rewrite files content
+parametrs:  are the path of the file and the new content
+return: none
+*/
+void edit_file(char* path, char* new_buffer) {
+	dir_entry* containing_dir = NULL;
+	dir_entry* file_dir_entry = NULL;
+	uint16_t free_cluster = 0;
+	uint16_t curr_cluster = 0;
+
+	file_dir_entry = get_dir_entry(path, &containing_dir);
+	if (!file_dir_entry) { return; }
+
+	uint16_t new_buffer_size = strlen(new_buffer) / SECTOR_SIZE + (strlen(new_buffer) % SECTOR_SIZE ? 1 : 0);
+	uint16_t old_buffer_size = file_dir_entry->size / SECTOR_SIZE + (file_dir_entry->size % SECTOR_SIZE ? 1 : 0);
+
+	update_file_size(containing_dir, path, strlen(new_buffer) - file_dir_entry->size, 0, NULL);
+
+	// finds the last cluster in order to rearrange the amount of clusters if needed
+	if (new_buffer_size - old_buffer_size > 0) { // if new buffer is bigger, we need to add clusters
+		uint16_t last_cluster = find_last_cluster(file_dir_entry->first_cluster);
+		while (new_buffer_size - 1 > old_buffer_size) {
+			// first find free cluster and put EOF in it
+			free_cluster = fat_find_free_cluster();
+			((uint16_t*)_fat)[free_cluster] = EOF;
+			fat_update(_fat, free_cluster);
+
+			((uint16_t*)_fat)[last_cluster] = free_cluster; // add the new cluster and update it on the fat
+			fat_update(_fat, last_cluster);
+
+			last_cluster = free_cluster; // the last cluster now is the one we just find, and the size of the buffer increased
+			old_buffer_size++;
+		}
+	}
+	else if (new_buffer_size - old_buffer_size < 0) { // if new buffer is smaller, we need to free clusters
+		uint16_t i = 0;
+		free_clusters(file_dir_entry->first_cluster, old_buffer_size - new_buffer_size - 1, &i);
+	}
+
+	// rewrite all the clusters including the new one's if needed
+	curr_cluster = file_dir_entry->first_cluster;
+	for (int i = 0; i < new_buffer_size; i++, new_buffer += SECTOR_SIZE) {
+		ata_write(curr_cluster, 1, new_buffer);
+		curr_cluster = ((uint16_t*)_fat)[curr_cluster];
+	}
+}
