@@ -25,4 +25,7 @@
 #define ROOT_LEN 4
 
 
+// Initializes the CMD
+void initialize_terminal();
+
 #endif
