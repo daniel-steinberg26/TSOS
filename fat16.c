@@ -654,3 +654,20 @@ char** get_files(char* dir_path, uint16_t* count)
 
 	return files;
 }
+
+/*
+this function returns the last cluster of the file
+parameter: the first cluster of the file
+return: the last cluster of the file
+*/
+static uint16_t find_last_cluster(uint16_t first_cluster)
+{
+	uint16_t next_cluster = ((uint16_t*)_fat)[first_cluster];
+	if (next_cluster == EOF)
+		return first_cluster;
+	while (((uint16_t*)_fat)[next_cluster] != EOF)
+	{
+		next_cluster = ((uint16_t*)_fat)[next_cluster];
+	}
+	return next_cluster;
+}
