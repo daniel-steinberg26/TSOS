@@ -91,7 +91,7 @@ void delete_file(char* path);
 void delete_directory(char* path);
 
 // Updates directory size
-void update_dir_size(dir_entry* dir, char* name, bool inc);
+void update_dir_size(dir_entry* dir, char* path, bool inc);
 
 // Updates directory size
 void update_file_entry(dir_entry* dir, char* path, size_t change, uint16_t new_sector, char* new_name);

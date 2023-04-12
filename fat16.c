@@ -436,8 +436,8 @@ void delete_directory(char* path) {
 	free(directory_entry);
 }
 
-void update_dir_size(dir_entry* dir, char* name, bool inc) {
-	
+void update_dir_size(dir_entry* dir, char* path, bool inc) {
+	update_file_entry(dir, path, (inc ? DIR_ENTRY_SIZE : -DIR_ENTRY_SIZE), 0, NULL);
 }
 
 // Inserts a file (its dir_entry) into a directory (on disk)
