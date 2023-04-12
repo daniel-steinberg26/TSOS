@@ -4,4 +4,25 @@
 #include "fat16.h"
 #include "keyboard_driver.h"
 
+
+#define SPACE ' '
+
+#define CD	  "cd"
+#define LS	  "ls"
+#define TOUCH "touch"
+#define MKDIR "mkdir"
+#define RM	  "rm"
+#define RMDIR "rmdir"
+#define MV    "mv"
+#define CAT   "cat"
+#define ECHO  "echo"
+#define CP    "cp"
+#define WRITE "write"
+#define EDIT  "edit"
+#define CLEAR "clear"
+
+#define ROOT "root"
+#define ROOT_LEN 4
+
+
 #endif
