@@ -701,7 +701,7 @@ static void free_clusters(uint16_t cluster, uint16_t clusters_to_free, uint16_t*
 }
 
 /*
-this function edit files - when need to rewrite files content
+This function edit files - when need to rewrite files content
 parametrs:  are the path of the file and the new content
 return: none
 */

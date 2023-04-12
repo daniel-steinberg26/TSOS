@@ -98,6 +98,9 @@ bool insert_file(dir_entry* dir, dir_entry* file);
 // Releases all the clusters of a file
 void free_file(dir_entry* entry);
 
+// This function edit files - when need to rewrite files content
+void edit_file(char* path, char* new_buffer);
+
 // Returns the dir_entry of the last specified file/directory in path.
 // *If its the root, the dir_entry is zeroed
 // if 'containing_dir' isn't null - it will be set to point to the
