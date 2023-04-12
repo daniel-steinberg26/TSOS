@@ -90,7 +90,11 @@ void delete_file(char* path);
 // and all of the files and subdirectories inside it
 void delete_directory(char* path);
 
+// Updates directory size
 void update_dir_size(dir_entry* dir, char* name, bool inc);
+
+// Updates file size
+void update_file_size(dir_entry* dir, char* path, size_t change, uint16_t new_sector, char* new_name);
 
 // Inserts a file (its dir_entry) into a directory (on disk)
 bool insert_file(dir_entry* dir, dir_entry* file);

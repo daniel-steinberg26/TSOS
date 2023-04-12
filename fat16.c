@@ -655,6 +655,55 @@ char** get_files(char* dir_path, uint16_t* count)
 	return files;
 }
 
+void update_file_size(dir_entry* dir, char* path, size_t change, uint16_t new_sector, char* new_name) {
+	void* buffer = path;
+	char* name = NULL;
+	uint16_t sector = dir->first_cluster;
+	uint16_t i = 0;
+
+	// extract the dir's name from the path
+	name = get_last_file(path);
+
+	buffer = kcalloc(1, SECTOR_SIZE);
+
+	if (!dir->file_name[0])
+		sector = ROOT_SECTOR_OFFSET;
+
+	while (sector != EOF) {
+
+		// Read directory entries
+		ata_read(sector, 1, buffer);
+
+		// for each dir_entry check if its name is the wanted one
+		for (i = 0; i < SECTOR_SIZE / DIR_ENTRY_SIZE; i++) {
+
+			if (compare_names(name, ((dir_entry*)buffer) + i)) {
+				if (change) // if the size isn't zero we want to change the size of the dir entry
+					(((dir_entry*)buffer) + i)->size += change;	// decrease or increase size
+				if (new_name) // if the new name paramter isn't null, we want to change the name in the dir entry
+					memcpy((((dir_entry*)buffer) + i)->file_name, name, strlen(new_name));
+				if (new_sector) {
+					// clears the first sector and then change the first_cluster feild in the entry
+					((uint16_t*)_fat)[(((dir_entry*)buffer) + i)->first_cluster] = 0;
+					fat_update(_fat, (((dir_entry*)buffer) + i)->first_cluster);
+					(((dir_entry*)buffer) + i)->first_cluster = new_sector; // changes the first sector
+				}
+				ata_write(sector, 1, buffer);											// update disk
+				if (!dir->file_name[0])
+					memcpy(_root + SECTOR_SIZE * (sector - ROOT_SECTOR_OFFSET) + DIR_ENTRY_SIZE * i, ((dir_entry*)buffer) + i, DIR_ENTRY_SIZE);
+				break;
+			}
+		}
+
+		// in case the file isn't in this sector
+		if (i == SECTOR_SIZE / DIR_ENTRY_SIZE)
+			sector = ((uint16_t*)_fat)[sector];		// go to the next cluster of the directory
+		else
+			break;
+	}
+	free(buffer);
+}
+
 /*
 this function returns the last cluster of the file
 parameter: the first cluster of the file
