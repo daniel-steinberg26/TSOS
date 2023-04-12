@@ -90,13 +90,29 @@ void delete_file(char* path);
 // and all of the files and subdirectories inside it
 void delete_directory(char* path);
 
-void update_dir_size(dir_entry* dir, char* name, bool inc);
+// Updates directory size
+void update_dir_size(dir_entry* dir, char* path, bool inc);
+
+// Updates directory size
+void update_file_entry(dir_entry* dir, char* path, size_t change, uint16_t new_sector, char* new_name);
 
 // Inserts a file (its dir_entry) into a directory (on disk)
 bool insert_file(dir_entry* dir, dir_entry* file);
 
 // Releases all the clusters of a file
 void free_file(dir_entry* entry);
+
+// This function edit files - when need to rewrite files content
+void edit_file(char* path, char* new_buffer);
+
+//this function move file from one directory to another
+void move_file(char* path, char* new_path);
+
+//This function copy a file to a new path
+void copy_file(char* path, char* copy_path);
+
+// this function read the file content
+void* read_file(char* path);
 
 // Returns the dir_entry of the last specified file/directory in path.
 // *If its the root, the dir_entry is zeroed
