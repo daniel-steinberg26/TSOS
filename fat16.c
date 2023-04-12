@@ -671,3 +671,31 @@ static uint16_t find_last_cluster(uint16_t first_cluster)
 	}
 	return next_cluster;
 }
+
+/*
+this is a recursive function that free number of clusters from the end of a file cluster list
+parameters: cluster: the current cluster, clusters_to_free: the number of custers we need to free,
+i: number of clusters we already freed
+return: none
+*/
+static void free_clusters(uint16_t cluster, uint16_t clusters_to_free, uint16_t* i)
+{
+	if (((uint16_t*)_fat)[cluster] == EOF) { // if we reached the end if a file we need to start clearing the clusters
+		*i++; // i++ is used to count the number of clusters we already freed
+		((uint16_t*)_fat)[cluster] = 0;
+		fat_update(_fat, cluster);
+		return;
+	}
+	else if (*i == 0) {
+		free_clusters(((uint16_t*)_fat)[cluster], clusters_to_free, i);
+	}
+	if (*i >= 1 && *i < clusters_to_free) { // this if checks if we still need to free clusters and free it when needed
+		((uint16_t*)_fat)[cluster] = 0;
+		fat_update(_fat, cluster);
+		*i++;
+	}
+	else if (*i == clusters_to_free) { // put EOF in the last new cluster
+		((uint16_t*)_fat)[cluster] = EOF;
+		fat_update(_fat, cluster);
+	}
+}
