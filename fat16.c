@@ -838,7 +838,7 @@ static dir_entry* remove_entry(char* path) {
 }
 
 /*
-this function move file from one directory to another
+This function move file from one directory to another
 parameters: the current path of the file, and the new path we want to move to
 return: none
 */
