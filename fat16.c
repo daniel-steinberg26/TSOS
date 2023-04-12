@@ -943,3 +943,23 @@ void copy_file(char* path, char* copy_path) {
 	free(copy_dir_entry);
 	free(containing_dir);
 }
+
+// this function read the file content
+void* read_file(char* path)
+{
+	void* buffer = 0;
+	dir_entry* entry = get_dir_entry(path, NULL);
+	if (!entry->size)
+		return NULL;
+	if (entry->size % SECTOR_SIZE)
+		buffer = kcalloc(entry->size / SECTOR_SIZE + 1, SECTOR_SIZE);
+	else
+		buffer = kcalloc(entry->size / SECTOR_SIZE, SECTOR_SIZE);
+
+	uint16_t sector = entry->first_cluster;
+	for (uint16_t i = 0; sector != EOF; i += SECTOR_SIZE) {
+		ata_read(sector, 1, buffer + i);
+		sector = ((uint16_t*)_fat)[sector];
+	}
+	return buffer;
+}
