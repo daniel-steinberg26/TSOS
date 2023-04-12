@@ -104,6 +104,9 @@ void edit_file(char* path, char* new_buffer);
 //this function move file from one directory to another
 void move_file(char* path, char* new_path);
 
+//This function copy a file to a new path
+void copy_file(char* path, char* copy_path);
+
 // Returns the dir_entry of the last specified file/directory in path.
 // *If its the root, the dir_entry is zeroed
 // if 'containing_dir' isn't null - it will be set to point to the

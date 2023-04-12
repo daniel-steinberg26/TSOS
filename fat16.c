@@ -878,7 +878,7 @@ void move_file(char* path, char* new_path) {
 }
 
 /*
-this function copy a file to a new path
+This function copy a file to a new path
 parameters: the path of the current path and the new path we want to copy to
 return: none
 */
