@@ -62,6 +62,21 @@ char* strcat(char* dest, const char* src) {
 	return dest;
 }
 
+// Copies the src string to the end of dest until it reaches the 'terminator' in src
+char* strcattil(char* dest, const char* src, const char terminator) {
+
+	size_t dest_len = strlen(dest);
+	size_t src_len = strlen(src);
+	uint32_t i = 0;
+
+	for (i = 0; i < src_len && src[i] != terminator; i++) {
+		dest[dest_len + i] = src[i];
+	}
+	dest[dest_len + i] = 0;
+
+	return src + i;
+}
+
 // Compares two strings and returns 0 if the strings are the same
 int32_t strcmp(const char* str1, const char* str2) {
 
@@ -74,4 +89,12 @@ int32_t strcmp(const char* str1, const char* str2) {
 		return -1;
 
 	return 0;
+}
+
+// Returns if the strings are the same until some char or NULL
+bool strcmptil(const char* str1, const char* str2, const char terminator) {
+	
+	while (*str1 && *str2 && *str1 == *str2 && *str1 != terminator) { str1++; str2++; }
+
+	return (*str1 == *str2) || (*str1 == terminator && !(*str2)) || (*str2 == terminator && !(*str1));
 }

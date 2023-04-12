@@ -26,7 +26,13 @@ char* itoa(unsigned int value, size_t base);
 // Copies the src string to the end of dest
 char* strcat(char* dest, const char* src);
 
+// Copies the src string to the end of dest until it reaches the 'terminator' in src
+char* strcattil(char* dest, const char* src, const char terminator);
+
 // Compares two strings and returns 0 if the strings are the same
 int32_t strcmp(const char* str1, const char* str2);
+
+// Returns if the strings are the same until some char or NULL
+bool strcmptil(const char* str1, const char* str2, const char terminator);
 
 #endif
