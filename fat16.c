@@ -876,3 +876,70 @@ void move_file(char* path, char* new_path) {
 	free(old_dir_entry);
 	free(new_dir_entry);
 }
+
+/*
+this function copy a file to a new path
+parameters: the path of the current path and the new path we want to copy to
+return: none
+*/
+void copy_file(char* path, char* copy_path) {
+	dir_entry* containing_dir = NULL;
+	dir_entry* dst_containing_dir = NULL;
+	dir_entry* file_dir_entry = get_dir_entry(path, &containing_dir);
+	dir_entry* copy_dir_entry = 0;
+	void* buffer = NULL;
+	char* full_path = NULL;
+	char* file_name = NULL;
+
+	full_path = kcalloc(1, strlen(copy_path) + FULL_FILE_NAME_SIZE + 2);
+
+	// build the full path
+	file_name = generate_full_name(file_dir_entry);
+	strcat(full_path, copy_path);
+	strcat(full_path, "/");
+	strcat(full_path, file_name);
+
+	if (!strcmp(path, full_path)) {
+		printf("ERROR! the given paths are the same\n");
+		free(full_path);
+		free(file_name);
+		free(file_dir_entry);
+		return;
+	}
+
+	// create new file with the same information on the other dir entry
+	copy_dir_entry = create_file(file_name, copy_path, file_dir_entry->attributes);
+	if (!copy_dir_entry) { free(full_path); free(file_name); free(file_dir_entry); return; }
+
+	uint16_t file_sector = file_dir_entry->first_cluster;
+	uint16_t copy_sector = copy_dir_entry->first_cluster;
+	uint16_t prev_copy_sector = 0;
+	buffer = kcalloc(1, SECTOR_SIZE);
+	do {
+		// read the first sector of the original file and write it to the new sector of the copy
+		ata_read(file_sector, 1, buffer);
+		ata_write(copy_sector, 1, buffer);
+		// move to the next cluster and add new cluters to the copy file
+		file_sector = ((uint16_t*)_fat)[file_sector];
+		prev_copy_sector = copy_sector;
+		copy_sector = fat_find_free_cluster();
+		((uint16_t*)_fat)[prev_copy_sector] = copy_sector;
+		fat_update(_fat, prev_copy_sector);
+	} while (file_sector != EOF); // while the end of file isn't reached, keep reading the next cluster
+
+	// get the directory dir entry of the file in order to update the size of the file
+	dst_containing_dir = get_dir_entry(copy_path, NULL);
+	update_file_size(dst_containing_dir, full_path, file_dir_entry->size, 0, NULL);
+
+	// put EOF in the last sector
+	((uint16_t*)_fat)[prev_copy_sector] = EOF;
+	fat_update(_fat, prev_copy_sector);
+
+	free(buffer);
+	free(dst_containing_dir);
+	free(full_path);
+	free(file_name);
+	free(file_dir_entry);
+	free(copy_dir_entry);
+	free(containing_dir);
+}
