@@ -747,3 +747,92 @@ void edit_file(char* path, char* new_buffer) {
 		curr_cluster = ((uint16_t*)_fat)[curr_cluster];
 	}
 }
+
+/*
+this function reamoves dir entries which means deleting a file without realising his clusters on the memory.
+parameters: the path of the file that needs to be removed
+return: this function returns a copy of the deleted dir entry
+*/
+static dir_entry* remove_entry(char* path) {
+	dir_entry* directory_entry = NULL;
+	dir_entry* containing_directory = NULL;
+	dir_entry* file_dir_entry = get_dir_entry(path, NULL);
+	void* buffer = NULL;
+	char* name = NULL;
+	uint16_t sector = 0;
+	uint16_t i = 0;
+
+	// extract the file's name from the path
+	name = get_last_file(path);
+	if (name != path)
+		*(name - 1) = 0;				// "remove last file in path
+	else {
+		i = path[0];
+		path[0] = 0;
+	}
+	directory_entry = get_dir_entry(path, &containing_directory);	// get the file's containing directory
+	if (name != path) {
+		update_dir_size(containing_directory, path, false);
+		*(name - 1) = '/';				// "restore last file in path
+	}
+	else
+		path[0] = (char)i;
+
+	// check for error
+	if (!directory_entry)
+		printf("Error: path doesn't exist\n");
+
+	// check for root
+	else if (directory_entry->file_name[0] == 0) {
+
+		// for each dir_entry check if its name is the wanted one
+		for (i = 0; i < ROOT_ENTRIES; i++) {
+
+			if (compare_names(name, ((dir_entry*)_root) + i)) {
+				memset(((dir_entry*)_root) + i, 0, DIR_ENTRY_SIZE);		// remove the wanted dir_entry from its directory
+				root_update(_root, i);									// update root on disk
+				break;
+			}
+		}
+
+		// in case the file isn't in the root
+		if (i == ROOT_ENTRIES)
+			printf("Error: path doesn't exist\n");
+	}
+	else {
+
+		buffer = kcalloc(1, SECTOR_SIZE);
+		sector = directory_entry->first_cluster;
+
+		while (sector != EOF) {
+
+			// Read directory entries
+			ata_read(sector, 1, buffer);
+
+			// for each dir_entry check if its name is the wanted one
+			for (i = 0; i < SECTOR_SIZE / DIR_ENTRY_SIZE; i++) {
+
+				if (compare_names(name, ((dir_entry*)buffer) + i)) {
+					memset(((dir_entry*)buffer) + i, 0, DIR_ENTRY_SIZE);	// remove the wanted dir_entry from its directory
+					ata_write(sector, 1, buffer);							// update disk
+					break;
+				}
+			}
+
+			// in case the file isn't in this sector
+			if (i == SECTOR_SIZE / DIR_ENTRY_SIZE)
+				sector = ((uint16_t*)_fat)[sector];		// go to the next cluster of the directory
+			else
+				break;
+		}
+
+		free(buffer);
+
+		if (sector == EOF)
+			printf("Error: path doesn't exist\n");
+	}
+	//free(name);
+	free(directory_entry);
+	free(containing_directory);
+	return file_dir_entry;
+}
