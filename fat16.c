@@ -836,3 +836,43 @@ static dir_entry* remove_entry(char* path) {
 	free(containing_directory);
 	return file_dir_entry;
 }
+
+/*
+this function move file from one directory to another
+parameters: the current path of the file, and the new path we want to move to
+return: none
+*/
+void move_file(char* path, char* new_path) {
+	dir_entry* old_dir_entry = NULL;
+	dir_entry* new_dir_entry = NULL;
+	dir_entry* entry = NULL;
+	dir_entry* directory = NULL;
+	char* name = NULL;
+	char* full_path = NULL;
+
+	// remove file dir entry in order to create new one in new path 
+	old_dir_entry = remove_entry(path);
+	if (!old_dir_entry) { return; }
+
+	full_path = kcalloc(1, strlen(new_path) + FULL_FILE_NAME_SIZE + 2);
+	strcat(full_path, new_path);
+	strcat(full_path, "/");
+
+	// create new file entry with the old info
+	name = generate_full_name(old_dir_entry);
+	new_dir_entry = create_file(name, new_path, old_dir_entry->attributes);
+	if (!new_dir_entry) { free(full_path); free(old_dir_entry); free(name); }
+	strcat(full_path, name);
+
+	// update the size and the first cluster in the new dir entry to the values in the old dir entry
+	entry = get_dir_entry(full_path, &directory);
+	if (!entry) { free(full_path); free(old_dir_entry); free(new_dir_entry); free(name); }
+	update_file_size(directory, full_path, old_dir_entry->size, old_dir_entry->first_cluster, NULL);
+
+	free(full_path);
+	free(name);
+	free(entry);
+	free(directory);
+	free(old_dir_entry);
+	free(new_dir_entry);
+}
