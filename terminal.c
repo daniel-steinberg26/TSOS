@@ -174,11 +174,11 @@ static void ls(char* cmd) {
 	} while (*par);
 }
 
-/* Prints the files' names of a directory according to the parameter recieved.
- * Input: the command recieved.
+/* Create files according to parameter.
+ * Input: the command recieved and attributes to the file created (DIRECTORY).
  * Output: none.
  */
-static void touch(char* cmd) {
+static void touch(char* cmd, uint8_t attributes) {
 
 	dir_entry* file = NULL;
 	char* par = get_next_parameter(cmd);
@@ -203,28 +203,25 @@ static void touch(char* cmd) {
 
 			path = generate_path(par);
 			name = get_last_file(path);
-			printf("path: %s\n", path);
-			if (name != (path + ROOT_LEN + 1))
+			
+			if (name != (path + ROOT_LEN + 1)) {
 				*(name - 1) = 0;		// remove the created file from the path
-			else
+				file = create_file(name, path + ROOT_LEN + 1, attributes);
+			}
+			else {
 				*path = 0;				// "empty" path because that wanted dir is the root
-			printf("path: %s\n", path);
-
-			file = create_file(name, path + ROOT_LEN + 1, 0);
-
+				file = create_file(name, path, attributes);
+			}
+			
 			if (*next_par)
 				*(next_par - 1) = SPACE;	// restore space
 
-			// "restore" path
-			if (name != path)
-				*(name - 1) = SPACE;
-			else
-				*path = SPACE;
-
 			par = next_par;
 
+			if (file)
+				free(file);
+
 			free(path);
-			free(file);
 
 		} while (*par);
 	}
@@ -240,7 +237,10 @@ static void execute_command(char* cmd) {
 		ls(cmd);
 	}
 	else if (strcmptil(cmd, TOUCH, SPACE)) {
-		touch(cmd);
+		touch(cmd, 0);
+	}
+	else if (strcmptil(cmd, MKDIR, SPACE)) {
+		touch(cmd, DIRECTORY);
 	}
 	else {
 		char* save = get_next_parameter(cmd);
