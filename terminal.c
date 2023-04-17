@@ -174,6 +174,62 @@ static void ls(char* cmd) {
 	} while (*par);
 }
 
+/* Prints the files' names of a directory according to the parameter recieved.
+ * Input: the command recieved.
+ * Output: none.
+ */
+static void touch(char* cmd) {
+
+	dir_entry* file = NULL;
+	char* par = get_next_parameter(cmd);
+	char* next_par = NULL;
+	char* path = NULL;
+	char* name = NULL;
+	uint8_t par_num = count_parameters(cmd);
+
+	if (_index == ROOT_LEN)
+		*(_cur_path + ROOT_LEN + 1) = 0;
+
+	if (par_num == 0)
+		printf("Error: missing file operand\n");
+
+	else {
+
+		do {
+			next_par = get_next_parameter(par);
+
+			if (*next_par)
+				*(next_par - 1) = 0;	// replace space with NULL terminator
+
+			path = generate_path(par);
+			name = get_last_file(path);
+			printf("path: %s\n", path);
+			if (name != (path + ROOT_LEN + 1))
+				*(name - 1) = 0;		// remove the created file from the path
+			else
+				*path = 0;				// "empty" path because that wanted dir is the root
+			printf("path: %s\n", path);
+
+			file = create_file(name, path + ROOT_LEN + 1, 0);
+
+			if (*next_par)
+				*(next_par - 1) = SPACE;	// restore space
+
+			// "restore" path
+			if (name != path)
+				*(name - 1) = SPACE;
+			else
+				*path = SPACE;
+
+			par = next_par;
+
+			free(path);
+			free(file);
+
+		} while (*par);
+	}
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 
@@ -182,6 +238,9 @@ static void execute_command(char* cmd) {
 	}
 	else if (strcmptil(cmd, LS, SPACE)) {
 		ls(cmd);
+	}
+	else if (strcmptil(cmd, TOUCH, SPACE)) {
+		touch(cmd);
 	}
 	else {
 		char* save = get_next_parameter(cmd);
