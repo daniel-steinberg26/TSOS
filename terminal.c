@@ -25,6 +25,26 @@ static uint8_t count_parameters(char* cmd) {
 	return count;
 }
 
+// Generate an array of pointers to the parameters recieved, it seperates them with nulls
+static char** get_parameters(char* cmd, uint8_t* par_num) {
+
+	*par_num = count_parameters(cmd);
+	char** pars = kcalloc(*par_num, sizeof(char*));		// allocate memory for array of pointers
+	
+	cmd = get_next_parameter(cmd);
+
+	for( uint8_t i = 0; *cmd && i < *par_num; i++) {
+
+		pars[i] = cmd;
+		
+		while (*cmd && *cmd != SPACE) { cmd++; }
+
+		while (*cmd == SPACE) { *cmd = 0; cmd++; }		// replace ' ' seperators with nulls
+	}
+
+	return pars;
+}
+
 /* Conects the addition path to the current one in a new var and returns a pointer to it.
  * ".." represents the former directory.
  * Input: the path addition.

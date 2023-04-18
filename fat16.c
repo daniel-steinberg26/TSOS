@@ -215,7 +215,7 @@ void fat_setup() {
 dir_entry* create_file(char* name, char* path, uint8_t attributes) {
 
 	cmos_time time = read_rtc();
-	dir_entry* file_entry = kcalloc(1, DIR_ENTRY_SIZE);
+	dir_entry* file_entry = NULL;
 	dir_entry* containing_directory = NULL;
 	dir_entry* directory_entry = NULL;
 
@@ -224,10 +224,33 @@ dir_entry* create_file(char* name, char* path, uint8_t attributes) {
 	// check for error
 	if (!directory_entry || (directory_entry->file_name[0] && !(directory_entry->attributes & DIRECTORY))) {
 		printf("Error: path doesn't exist\n");
-		free(file_entry);
 		file_entry = NULL;
 	}
+	// check for file with the same name
 	else {
+		// create the new path
+		char* new_path = kcalloc(1, strlen(path) + 1 + strlen(name) + 1);
+		strcat(new_path, path);
+		if (*path)
+			strcat(new_path, "/");
+		strcat(new_path, name);
+		
+		// find if there is already a file with this name
+		file_entry = get_dir_entry(new_path, NULL);
+
+		if (file_entry) {
+			printf("Error: there is already a file named: \"%s\" in this directory\n", name);
+			free(file_entry);
+			file_entry = NULL;
+		}
+		else
+			file_entry = kcalloc(1, DIR_ENTRY_SIZE);
+
+		free(new_path);
+	}
+
+	if (file_entry) {
+
 		// set the entry's fields
 		set_name(name, file_entry);
 		file_entry->attributes = attributes;
