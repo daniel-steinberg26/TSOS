@@ -174,6 +174,59 @@ static void ls(char* cmd) {
 	} while (*par);
 }
 
+/* Create files according to parameter.
+ * Input: the command recieved and attributes to the file created (DIRECTORY).
+ * Output: none.
+ */
+static void touch(char* cmd, uint8_t attributes) {
+
+	dir_entry* file = NULL;
+	char* par = get_next_parameter(cmd);
+	char* next_par = NULL;
+	char* path = NULL;
+	char* name = NULL;
+	uint8_t par_num = count_parameters(cmd);
+
+	if (_index == ROOT_LEN)
+		*(_cur_path + ROOT_LEN + 1) = 0;
+
+	if (par_num == 0)
+		printf("Error: missing file operand\n");
+
+	else {
+
+		do {
+			next_par = get_next_parameter(par);
+
+			if (*next_par)
+				*(next_par - 1) = 0;	// replace space with NULL terminator
+
+			path = generate_path(par);
+			name = get_last_file(path);
+			
+			if (name != (path + ROOT_LEN + 1)) {
+				*(name - 1) = 0;		// remove the created file from the path
+				file = create_file(name, path + ROOT_LEN + 1, attributes);
+			}
+			else {
+				*path = 0;				// "empty" path because that wanted dir is the root
+				file = create_file(name, path, attributes);
+			}
+			
+			if (*next_par)
+				*(next_par - 1) = SPACE;	// restore space
+
+			par = next_par;
+
+			if (file)
+				free(file);
+
+			free(path);
+
+		} while (*par);
+	}
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 
@@ -183,9 +236,17 @@ static void execute_command(char* cmd) {
 	else if (strcmptil(cmd, LS, SPACE)) {
 		ls(cmd);
 	}
-	else if (strcmptil(cmd, MV, SPACE))
-	{
+	else if (strcmptil(cmd, TOUCH, SPACE)) {
+		touch(cmd, 0);
+	}
+	else if (strcmptil(cmd, MKDIR, SPACE)) {
+		touch(cmd, DIRECTORY);
+	}
+	else if (strcmptil(cmd, MV, SPACE)){
 		mv(cmd);
+	}
+	else if (strcmptil(cmd, CAT, SPACE)) {
+		cat(cmd);
 	}
 	else {
 		char* save = get_next_parameter(cmd);
@@ -229,3 +290,25 @@ void mv(char* cmd)
 
 	move_file(src_path, dst_path);
 }
+
+// Prints file content
+void cat(char* cmd)
+{
+	char* path = NULL;
+	char* content = NULL;
+	
+	if (count_parameters(cmd) != 1){
+		printf("Error: missing file operand\n");
+		return;
+	}
+	path = get_next_parameter(cmd);
+	content = read_file(path);
+	
+	if (!content) {
+		printf("Can't read file\n");
+		return;
+	}
+	printf("\n%s\n", content);
+}
+
+
