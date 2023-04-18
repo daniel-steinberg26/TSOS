@@ -23,9 +23,13 @@
 
 #define ROOT "root"
 #define ROOT_LEN 4
+#define TWO_PATHS 2
 
 
 // Initializes the CMD
 void initialize_terminal();
+
+// Moves file path
+void mv(char* cmd);
 
 #endif

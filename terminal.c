@@ -183,6 +183,10 @@ static void execute_command(char* cmd) {
 	else if (strcmptil(cmd, LS, SPACE)) {
 		ls(cmd);
 	}
+	else if (strcmptil(cmd, MV, SPACE))
+	{
+		mv(cmd);
+	}
 	else {
 		char* save = get_next_parameter(cmd);
 		if (*save)
@@ -209,4 +213,19 @@ void initialize_terminal() {
 		execute_command(cmd);
 		free(cmd);
 	}
+}
+
+void mv(char* cmd)
+{
+	char* src_path = NULL;
+	char* dst_path = NULL;
+	if (count_parameters(cmd) != TWO_PATHS) {
+		printf("ERROR! *two arguments expected*\n");
+		return;
+	}
+	// get the paths the user want to replace
+	src_path = get_next_parameter(cmd);
+	dst_path = get_next_parameter(src_path);
+
+	move_file(src_path, dst_path);
 }
