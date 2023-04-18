@@ -311,4 +311,27 @@ void cat(char* cmd)
 	printf("\n%s\n", content);
 }
 
+// Prints string in the terminal and to files
+void echo(char* cmd)
+{
+	char* str_start = NULL;
+	char* str_end = NULL;
+	uint8_t parameters_num = count_parameters(cmd);
+	if (parameters_num == 1) {
+		str_start = get_next_parameter(cmd);
+		str_end = str_start;
+		while (*(str_end + 1) != NULL) { str_end++; }
+		if (*str_start != "\"" || *str_end != "\"") {
+			printf("ERROR! missing text operand\n")
+				return;
+		}
+		*str_end = NULL;
+		printf("\n%s\n", (str_start + 1));
+	}
+	else if (parameters_num == 2)
+	{
+
+	}
+}
+
 
