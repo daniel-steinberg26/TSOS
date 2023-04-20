@@ -295,6 +295,20 @@ static void rm(char* cmd, bool dir) {
 	}
 }
 
+/* Clears the screen.
+ * Input: the command recieved.
+ * Output: none.
+ */
+static void clear(char* cmd) {
+
+	// if there is a parameter
+	if (*get_next_parameter(cmd))
+		printf("Error: 'clear' command has no parameters\n");
+
+	else
+		clean_screen();
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 
@@ -315,6 +329,8 @@ static void execute_command(char* cmd) {
 	}
 	else if (strcmptil(cmd, RMDIR, SPACE)) {
 		rm(cmd, true);
+	else if (strcmptil(cmd, CLEAR, SPACE)) {
+		clear(cmd);
 	}
 	else {
 		char* save = get_next_parameter(cmd);
