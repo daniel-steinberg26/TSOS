@@ -125,6 +125,9 @@ static void cd(char* cmd) {
 		free(path);
 		_cur_path[_index] = 0;	// delimit new path or separate it from the added parameter
 	}
+
+	if (_index == ROOT_LEN)
+		_cur_path[ROOT_LEN + 1] = 0;
 }
 
 /* Prints the files' names of a directory according to the parameter recieved.
@@ -140,9 +143,6 @@ static void ls(char* cmd) {
 	uint8_t par_num = 0;
 
 	pars = get_parameters(cmd, &par_num);
-
-	if (_index == ROOT_LEN)
-		*(_cur_path + ROOT_LEN + 1) = 0;
 
 	if (par_num == 0) {
 		pars = kcalloc(1, sizeof(char*));
@@ -212,9 +212,6 @@ static void touch(char* cmd, uint8_t attributes) {
 
 	pars = get_parameters(cmd, &par_num);
 
-	if (_index == ROOT_LEN)
-		*(_cur_path + ROOT_LEN + 1) = 0;
-
 	if (par_num == 0)
 		printf("Error: missing file operand\n");
 
@@ -256,9 +253,6 @@ static void rm(char* cmd, bool dir) {
 	uint8_t par_num = 0;
 
 	pars = get_parameters(cmd, &par_num);
-
-	if (_index == ROOT_LEN)
-		*(_cur_path + ROOT_LEN + 1) = 0;
 
 	if (par_num == 0)
 		printf("Error: missing file operand\n");
@@ -329,6 +323,7 @@ static void execute_command(char* cmd) {
 	}
 	else if (strcmptil(cmd, RMDIR, SPACE)) {
 		rm(cmd, true);
+	}
 	else if (strcmptil(cmd, CLEAR, SPACE)) {
 		clear(cmd);
 	}
