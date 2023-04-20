@@ -268,6 +268,9 @@ static void execute_command(char* cmd) {
 	else if (strcmptil(cmd, CAT, SPACE)) {
 		cat(cmd);
 	}
+	else if (strcmptil(cmd, ECHO, SPACE)) {
+		echo(cmd);
+	}
 	else {
 		char* save = get_next_parameter(cmd);
 		if (*save)
@@ -300,15 +303,21 @@ void mv(char* cmd)
 {
 	char* src_path = NULL;
 	char* dst_path = NULL;
-	if (count_parameters(cmd) != TWO_PATHS) {
+	char** parameters = NULL;
+	uint8_t* par_num = kmalloc(sizeof(uint8_t));
+	parameters = get_parameters(cmd, par_num);
+	printf("%s\n", cmd);
+	//for (;;) {}
+	if (*par_num != TWO_PATHS) {
 		printf("ERROR! *two arguments expected*\n");
 		return;
 	}
-	// get the paths the user want to replace
-	src_path = get_next_parameter(cmd);
-	dst_path = get_next_parameter(src_path);
-
+	printf("src: %s dst: %s\n", parameters[0], parameters[1]);
+	//for (;;) {}
+	src_path = parameters[0];
+	dst_path = parameters[1];
 	move_file(src_path, dst_path);
+	printf("\nafter move\n");
 }
 
 // Prints file content
@@ -337,20 +346,34 @@ void echo(char* cmd)
 	char* str_start = NULL;
 	char* str_end = NULL;
 	uint8_t parameters_num = count_parameters(cmd);
+	printf("pram num: %d\n", parameters_num);
+	char** parameters = get_parameters(cmd, parameters_num);
+	printf("ddd\n");
 	if (parameters_num == 1) {
-		str_start = get_next_parameter(cmd);
+		printf("ddd\n");
+		str_start = parameters[0];
 		str_end = str_start;
 		while (*(str_end + 1) != NULL) { str_end++; }
 		if (*str_start != "\"" || *str_end != "\"") {
-			printf("ERROR! missing text operand\n")
-				return;
+			printf("ERROR! missing text operand\n");
+			return;
 		}
 		*str_end = NULL;
 		printf("\n%s\n", (str_start + 1));
 	}
-	else if (parameters_num == 2)
+	else if (parameters_num == 3)
 	{
-
+		if (parameters[1] != ">") {
+			printf("ERROR!\n");
+				return;
+		}
+		str_end = *parameters[2];
+		while (*(str_end + 1) != NULL) { str_end++; }
+		if (*parameters[2] != "\"" && *str_end != "\"") {
+			printf("ERROR! missing text operand\n");
+			return;
+		}
+		edit_file(parameters[2], parameters[0]);
 	}
 }
 
