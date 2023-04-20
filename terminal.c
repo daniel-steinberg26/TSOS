@@ -198,14 +198,13 @@ static void ls(char* cmd) {
 	free(pars);
 }
 
-/* Create files according to parameter.
+/* Creates files according to parameters.
  * Input: the command recieved and attributes to the file created (DIRECTORY).
  * Output: none.
  */
 static void touch(char* cmd, uint8_t attributes) {
 
 	dir_entry* file = NULL;
-	char* next_par = NULL;
 	char* path = NULL;
 	char* name = NULL;
 	char** pars = NULL;
@@ -245,6 +244,57 @@ static void touch(char* cmd, uint8_t attributes) {
 	}
 }
 
+/* Deletes files/directories according to parameters.
+ * Input: the command recieved and if it wishes to delete a directory.
+ * Output: none.
+ */
+static void rm(char* cmd, bool dir) {
+
+	dir_entry* file = NULL;
+	char* path = NULL;
+	char** pars = NULL;
+	uint8_t par_num = 0;
+
+	pars = get_parameters(cmd, &par_num);
+
+	if (_index == ROOT_LEN)
+		*(_cur_path + ROOT_LEN + 1) = 0;
+
+	if (par_num == 0)
+		printf("Error: missing file operand\n");
+
+	else {
+
+		for (uint8_t i = 0; i < par_num; i++) {
+
+			path = generate_path(pars[i]);
+			file = get_dir_entry(path + ROOT_LEN + 1, NULL);
+
+			if (file && (file->attributes & DIRECTORY) && !dir)
+				printf("Error: %s is a directory\n", path);
+
+			else if (file && !(file->attributes & DIRECTORY) && dir)
+				printf("Error: %s is a file\n", path);
+
+			else if (!file)
+				printf("Error: %s: No such file or directory\n", path);
+
+			else if (dir)
+				delete_directory(path + ROOT_LEN + 1);
+			
+			else
+				delete_file(path + ROOT_LEN + 1);
+
+			if (file)
+				free(file);
+
+			free(path);
+		}
+
+		free(pars);
+	}
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 
@@ -259,6 +309,12 @@ static void execute_command(char* cmd) {
 	}
 	else if (strcmptil(cmd, MKDIR, SPACE)) {
 		touch(cmd, DIRECTORY);
+	}
+	else if (strcmptil(cmd, RM, SPACE)) {
+		rm(cmd, false);
+	}
+	else if (strcmptil(cmd, RMDIR, SPACE)) {
+		rm(cmd, true);
 	}
 	else {
 		char* save = get_next_parameter(cmd);
