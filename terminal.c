@@ -29,6 +29,10 @@ static uint8_t count_parameters(char* cmd) {
 static char** get_parameters(char* cmd, uint8_t* par_num) {
 
 	*par_num = count_parameters(cmd);
+
+	if (!*par_num)
+		return NULL;
+
 	char** pars = kcalloc(*par_num, sizeof(char*));		// allocate memory for array of pointers
 	
 	cmd = get_next_parameter(cmd);
@@ -129,33 +133,33 @@ static void cd(char* cmd) {
  */
 static void ls(char* cmd) {
 
-	char* par = get_next_parameter(cmd);
-	char* next_par = NULL;
 	char* path = NULL;
+	char** pars = NULL;
 	char** files = NULL;
 	uint16_t count = 0;
-	uint8_t par_num = count_parameters(cmd);
+	uint8_t par_num = 0;
+
+	pars = get_parameters(cmd, &par_num);
 
 	if (_index == ROOT_LEN)
 		*(_cur_path + ROOT_LEN + 1) = 0;
 
-	if (par_num == 0)
-		par = _cur_path + _index;
+	if (par_num == 0) {
+		pars = kcalloc(1, sizeof(char*));
+		pars[0] = _cur_path + _index;
+		par_num = 1;
+	}
 
-	do {
+	for (uint8_t i = 0; i < par_num; i++) {
 
 		count = 0;
-		next_par = get_next_parameter(par);
 
-		if (*next_par)
-			*(next_par - 1) = 0;	// replace space with NULL terminator
-
-		path = generate_path(par);
+		path = generate_path(pars[i]);
 		files = get_files(path + ROOT_LEN + 1, &count);
 
 		if (!files) {
 			if (count == 2 && par_num > 1)
-				printf("%s:\n\n", par);
+				printf("%s:\n\n", pars[i]);
 			else if (count == 1)
 				printf("Error: %s: Not a directory\n", path);
 			else if (count == 0)
@@ -165,7 +169,7 @@ static void ls(char* cmd) {
 		else {
 
 			if (par_num > 1)
-				printf("%s:\n", par);
+				printf("%s:\n", pars[i]);
 
 			for (uint16_t i = 0; i < count; i++) {
 
@@ -184,14 +188,14 @@ static void ls(char* cmd) {
 				printf("\n");
 
 			printf("\n");
+
+			free(files);
 		}
 
-		if (*next_par)
-			*(next_par - 1) = SPACE;	// restore space
-
-		par = next_par;
 		free(path);
-	} while (*par);
+	}
+
+	free(pars);
 }
 
 /* Create files according to parameter.
@@ -201,11 +205,13 @@ static void ls(char* cmd) {
 static void touch(char* cmd, uint8_t attributes) {
 
 	dir_entry* file = NULL;
-	char* par = get_next_parameter(cmd);
 	char* next_par = NULL;
 	char* path = NULL;
 	char* name = NULL;
-	uint8_t par_num = count_parameters(cmd);
+	char** pars = NULL;
+	uint8_t par_num = 0;
+
+	pars = get_parameters(cmd, &par_num);
 
 	if (_index == ROOT_LEN)
 		*(_cur_path + ROOT_LEN + 1) = 0;
@@ -215,13 +221,9 @@ static void touch(char* cmd, uint8_t attributes) {
 
 	else {
 
-		do {
-			next_par = get_next_parameter(par);
+		for (uint8_t i = 0; i < par_num; i++) {
 
-			if (*next_par)
-				*(next_par - 1) = 0;	// replace space with NULL terminator
-
-			path = generate_path(par);
+			path = generate_path(pars[i]);
 			name = get_last_file(path);
 			
 			if (name != (path + ROOT_LEN + 1)) {
@@ -232,18 +234,14 @@ static void touch(char* cmd, uint8_t attributes) {
 				*path = 0;				// "empty" path because that wanted dir is the root
 				file = create_file(name, path, attributes);
 			}
-			
-			if (*next_par)
-				*(next_par - 1) = SPACE;	// restore space
-
-			par = next_par;
 
 			if (file)
 				free(file);
 
 			free(path);
+		}
 
-		} while (*par);
+		free(pars);
 	}
 }
 
