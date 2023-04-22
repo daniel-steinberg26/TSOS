@@ -303,6 +303,58 @@ static void clear(char* cmd) {
 		clean_screen();
 }
 
+/* Edits a file content.
+ * Input: the command recieved (the file's path).
+ * Output: none.
+ */
+static void edit(char* cmd) {
+	
+	dir_entry* file = NULL;
+	char* path = NULL;
+	char* content = NULL;
+	uint8_t par_num = count_parameters(cmd);
+
+	if (par_num == 0)
+		printf("Error: missing file operand\n");
+
+	else if (par_num != 1)
+		printf("Error: too many arguments entered\n");
+
+	else {
+
+		cmd = get_next_parameter(cmd);
+
+		path = generate_path(cmd);
+		file = get_dir_entry(path + ROOT_LEN + 1, NULL);
+
+		if (!file)
+			printf("Error: %s: No such file or directory\n", path);
+		
+		else if (file && (file->attributes & DIRECTORY))
+			printf("Error: %s is a directory\n", path);
+
+		else {
+			printf("%s:\n--------------------------------------------------------------------------------", path);
+			content = read_file(path + ROOT_LEN + 1);
+
+			if (!content)
+				content = kcalloc(1, SECTOR_SIZE);
+
+			content = edit_string(content);
+
+			edit_file(path + ROOT_LEN + 1, content);
+
+			printf("\n");
+			free(content);
+		}
+
+		if (file)
+			free(file);
+
+		free(path);
+	}
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 
@@ -327,6 +379,10 @@ static void execute_command(char* cmd) {
 	else if (strcmptil(cmd, CLEAR, SPACE)) {
 		clear(cmd);
 	}
+	else if (strcmptil(cmd, EDIT, SPACE)) {
+		edit(cmd);
+	}
+	else if (!(*cmd)) {}
 	else {
 		char* save = get_next_parameter(cmd);
 		if (*save)
