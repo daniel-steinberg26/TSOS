@@ -37,6 +37,7 @@ enum KEYBOARD_KEYS_SCAN_CODE {
 	LSHIFT	 = 0x2A,
 	RSHIFT	 = 0x36,
 	CAPSLOCK = 0x3A,
+	ESC		 = 0x1,
 	DELETE	 = 0xE
 };
 
@@ -61,5 +62,8 @@ void keyboard_handler();
 
 // Reads some chars until recieved an enter ('\n')
 char* read_string();
+
+// Edits a string, similarly to read_string
+char* edit_string(char* str);
 
 #endif

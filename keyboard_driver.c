@@ -98,19 +98,24 @@ void keyboard_handler() {
 
 	if (_read) {
 
+		// in case more memory is needed for the string
+		if (_index > 0 && _index % 0x200 == 0) {
+			_string = krealloc(_string, _index + 0x200);
+		}
+
 		if (code == DELETE && _index > 0) {
 			_index--;
 			_string[_index] = 0;
 			remove_char();
 		}
 		// in case of a captial letter
-		else if ((_capslock || _shift) && keyboard[code] >= keyboard[KEY_A] && keyboard[code] <= keyboard[KEY_Z])
+		else if (code != ESC && (_capslock || _shift) && keyboard[code] >= keyboard[KEY_A] && keyboard[code] <= keyboard[KEY_Z])
 			_string[_index] = keyboard[code] - SMALL_CAPITAL_DIF;
 
 		else
 			_string[_index] = keyboard[code];
 
-		if (code != DELETE) {
+		if (code != DELETE && code != ESC) {
 			printf("%c", _string[_index]);
 			_index++;
 		}
@@ -127,6 +132,22 @@ char* read_string() {
 	while(_index == 0 || _string[_index - 1] != '\n') {}
 	
 	_string[_index - 1] = 0;
+	_read = false;
+	return _string;
+}
+
+// Edits a string, similarly to read_string
+char* edit_string(char* str) {
+
+	printf("%s", str);
+
+	_index = strlen(str);
+	_string = str;
+	_read = true;
+	
+	while (_string[_index] != keyboard[ESC]) {}
+	
+	_string[_index] = 0;
 	_read = false;
 	return _string;
 }
