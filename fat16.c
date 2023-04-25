@@ -325,13 +325,18 @@ void delete_file(char* path) {
 
 	directory_entry = get_dir_entry(path, &containing_directory);	// get the file's containing directory
 
+	if (name != path)
+		*(name - 1) = '/';				// "restore" last file in path
+	else
+		path[0] = (char)i;
+
 	// check for error
 	if (!directory_entry)
 		printf("Error: path doesn't exist\n");
 
 	// check for root
 	else if (directory_entry->file_name[0] == 0) {
-
+		
 		// for each dir_entry check if its name is the wanted one
 		for (i = 0; i < ROOT_ENTRIES; i++) {
 
@@ -385,11 +390,6 @@ void delete_file(char* path) {
 		if (sector == EOF)
 			printf("Error: path doesn't exist\n");
 	}
-
-	if (name != path)
-		*(name - 1) = '/';				// "restore" last file in path
-	else
-		path[0] = (char)i;
 
 	free(directory_entry);
 	free(containing_directory);

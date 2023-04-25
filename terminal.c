@@ -125,6 +125,9 @@ static void cd(char* cmd) {
 		free(path);
 		_cur_path[_index] = 0;	// delimit new path or separate it from the added parameter
 	}
+
+	if (_index == ROOT_LEN)
+		_cur_path[ROOT_LEN + 1] = 0;
 }
 
 /* Prints the files' names of a directory according to the parameter recieved.
@@ -140,7 +143,7 @@ static void ls(char* cmd) {
 	uint8_t par_num = 0;
 
 	pars = get_parameters(cmd, &par_num);
-	
+
 	if (_index == ROOT_LEN)
 		*(_cur_path + ROOT_LEN + 1) = 0;
 
@@ -212,9 +215,6 @@ static void touch(char* cmd, uint8_t attributes) {
 
 	pars = get_parameters(cmd, &par_num);
 
-	if (_index == ROOT_LEN)
-		*(_cur_path + ROOT_LEN + 1) = 0;
-
 	if (par_num == 0)
 		printf("Error: missing file operand\n");
 
@@ -257,9 +257,6 @@ static void rm(char* cmd, bool dir) {
 
 	pars = get_parameters(cmd, &par_num);
 
-	if (_index == ROOT_LEN)
-		*(_cur_path + ROOT_LEN + 1) = 0;
-
 	if (par_num == 0)
 		printf("Error: missing file operand\n");
 
@@ -292,6 +289,72 @@ static void rm(char* cmd, bool dir) {
 		}
 
 		free(pars);
+	}
+}
+
+/* Clears the screen.
+ * Input: the command recieved.
+ * Output: none.
+ */
+static void clear(char* cmd) {
+
+	// if there is a parameter
+	if (*get_next_parameter(cmd))
+		printf("Error: 'clear' command has no parameters\n");
+
+	else
+		clean_screen();
+}
+
+/* Edits a file content.
+ * Input: the command recieved (the file's path).
+ * Output: none.
+ */
+static void edit(char* cmd) {
+	
+	dir_entry* file = NULL;
+	char* path = NULL;
+	char* content = NULL;
+	uint8_t par_num = count_parameters(cmd);
+
+	if (par_num == 0)
+		printf("Error: missing file operand\n");
+
+	else if (par_num != 1)
+		printf("Error: too many arguments entered\n");
+
+	else {
+
+		cmd = get_next_parameter(cmd);
+
+		path = generate_path(cmd);
+		file = get_dir_entry(path + ROOT_LEN + 1, NULL);
+
+		if (!file)
+			printf("Error: %s: No such file or directory\n", path);
+		
+		else if (file && (file->attributes & DIRECTORY))
+			printf("Error: %s is a directory\n", path);
+
+		else {
+			printf("%s:\n--------------------------------------------------------------------------------", path);
+			content = read_file(path + ROOT_LEN + 1);
+
+			if (!content)
+				content = kcalloc(1, SECTOR_SIZE);
+
+			content = edit_string(content);
+
+			edit_file(path + ROOT_LEN + 1, content);
+
+			printf("\n");
+			free(content);
+		}
+
+		if (file)
+			free(file);
+
+		free(path);
 	}
 }
 
@@ -329,6 +392,13 @@ static void execute_command(char* cmd) {
 	else if (strcmptil(cmd, RMDIR, SPACE)) {
 		rm(cmd, true);
 	}
+	else if (strcmptil(cmd, CLEAR, SPACE)) {
+		clear(cmd);
+	}
+	else if (strcmptil(cmd, EDIT, SPACE)) {
+		edit(cmd);
+	}
+	else if (!(*cmd)) {}
 	else {
 		char* save = get_next_parameter(cmd);
 		if (*save)

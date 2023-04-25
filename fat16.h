@@ -43,7 +43,7 @@ enum FILE_ATTRIBUTES {
 };
 
 
-typedef struct dir_entry {
+struct dir_entry {
 
 	char file_name[FILE_NAME_SIZE];
 	char extention[EXTENTION_SIZE];
@@ -68,7 +68,9 @@ typedef struct dir_entry {
 
 	size_t size;
 
-} dir_entry __attribute__((packed));
+} __attribute__((packed));
+
+typedef struct dir_entry dir_entry;
 
 
 // Initializes FAT table & root
