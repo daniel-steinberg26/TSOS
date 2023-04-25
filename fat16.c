@@ -843,6 +843,7 @@ parameters: the path of the file that needs to be removed
 return: this function returns a copy of the deleted dir entry
 */
 static dir_entry* remove_entry(char* path) {
+	
 	dir_entry* directory_entry = NULL;
 	dir_entry* containing_directory = NULL;
 	dir_entry* file_dir_entry = get_dir_entry(path, NULL);
@@ -853,17 +854,19 @@ static dir_entry* remove_entry(char* path) {
 
 	// extract the file's name from the path
 	name = get_last_file(path);
+	
 	if (name != path)
 		*(name - 1) = 0;				// "remove last file in path
+	
 	else {
 		i = path[0];
 		path[0] = 0;
 	}
+
 	directory_entry = get_dir_entry(path, &containing_directory);	// get the file's containing directory
-	if (name != path) {
-		update_dir_size(containing_directory, path, false);
+	
+	if (name != path)
 		*(name - 1) = '/';				// "restore last file in path
-	}
 	else
 		path[0] = (char)i;
 
@@ -887,6 +890,9 @@ static dir_entry* remove_entry(char* path) {
 		// in case the file isn't in the root
 		if (i == ROOT_ENTRIES)
 			printf("Error: path doesn't exist\n");
+		else
+			_root_entries--;	// update root entries number
+
 	}
 	else {
 
@@ -911,8 +917,11 @@ static dir_entry* remove_entry(char* path) {
 			// in case the file isn't in this sector
 			if (i == SECTOR_SIZE / DIR_ENTRY_SIZE)
 				sector = ((uint16_t*)_fat)[sector];		// go to the next cluster of the directory
-			else
+			
+			else {
+				update_dir_size(containing_directory, path, false);
 				break;
+			}
 		}
 
 		free(buffer);
@@ -920,9 +929,10 @@ static dir_entry* remove_entry(char* path) {
 		if (sector == EOF)
 			printf("Error: path doesn't exist\n");
 	}
-	//free(name);
+	
 	free(directory_entry);
 	free(containing_directory);
+
 	return file_dir_entry;
 }
 
