@@ -443,7 +443,10 @@ void mv(char* cmd)
 	printf("src: %s dst: %s\n", parameters[0], parameters[1]);
 	//for (;;) {}
 	src_path = parameters[0];
-	dst_path = parameters[1];
+	if (!strcmp(parameters[1], "/"))
+		dst_path = "";
+	else
+		dst_path = parameters[1];
 	move_file(src_path, dst_path);
 	printf("\nafter move\n");
 }
