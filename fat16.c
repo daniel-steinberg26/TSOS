@@ -962,12 +962,12 @@ void move_file(char* path, char* new_path) {
 	// create new file entry with the old info
 	name = generate_full_name(old_dir_entry);
 	new_dir_entry = create_file(name, new_path, old_dir_entry->attributes);
-	if (!new_dir_entry) { free(full_path); free(old_dir_entry); free(name); }
+	if (!new_dir_entry) { free(full_path); free(old_dir_entry); free(name); return; }
 	strcat(full_path, name);
 
 	// update the size and the first cluster in the new dir entry to the values in the old dir entry
 	entry = get_dir_entry(full_path, &directory);
-	if (!entry) { free(full_path); free(old_dir_entry); free(new_dir_entry); free(name); }
+	if (!entry) { free(full_path); free(old_dir_entry); free(new_dir_entry); free(name); return; }
 	update_file_entry(directory, full_path, old_dir_entry->size, old_dir_entry->first_cluster, NULL);
 
 	free(full_path);
