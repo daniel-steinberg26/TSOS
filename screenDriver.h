@@ -35,4 +35,25 @@ void printf(const char* str, ...);
 // Removes the last character entered
 void remove_char();
 
+// Moves the cursor to the former unempty cell
+void cursor_step_back();
+
+// Moves the cursor to the next cell
+void cursor_step_forward();
+
+// Advance the charachters from the cursor one cell
+void push_text();
+
+// Advance the charachters from the cursor one cell
+void push_line();
+
+// Cleans the screen from cursor to end
+void clean_rest();
+
+// Saves cursor position
+void save_cursor();
+
+// Moves the cursor to the row of the end of the printed text
+void move_cursor_to_end();
+
 #endif
