@@ -7,8 +7,8 @@ static uint8_t _index = 0;
 
 // Gets the address of the next parameter in the command
 static char* get_next_parameter(char* cmd) {
-
-	while (*cmd && *cmd != SPACE) { cmd++; }
+	bool text = false;
+	while (*cmd && (*cmd != SPACE || text)) { if (*cmd == '\'') { text = !text; } cmd++; }
 
 	while (*cmd == SPACE) { cmd++; }
 
@@ -27,6 +27,8 @@ static uint8_t count_parameters(char* cmd) {
 
 // Generate an array of pointers to the parameters recieved, it seperates them with nulls
 static char** get_parameters(char* cmd, uint8_t* par_num) {
+	
+	bool text = false;
 
 	*par_num = count_parameters(cmd);
 	if (!*par_num)
@@ -40,7 +42,7 @@ static char** get_parameters(char* cmd, uint8_t* par_num) {
 
 		pars[i] = cmd;
 		
-		while (*cmd && *cmd != SPACE) { cmd++; }
+		while (*cmd && (*cmd != SPACE || text)) { if (*cmd == '\'') {text = !text; } cmd++; }
 
 		while (*cmd == SPACE) { *cmd = 0; cmd++; }		// replace ' ' seperators with nulls
 	}
@@ -437,15 +439,12 @@ void mv(char* cmd)
 		printf("ERROR! *two arguments expected*\n");
 		return;
 	}
-	printf("src: %s dst: %s\n", parameters[0], parameters[1]);
-	//for (;;) {}
 	src_path = parameters[0];
 	if (!strcmp(parameters[1], "/"))
 		dst_path = "";
 	else
 		dst_path = parameters[1];
 	move_file(src_path, dst_path);
-	printf("\nafter move\n");
 }
 
 // Prints file content
@@ -492,7 +491,6 @@ void echo(char* cmd)
 	}
 	else if (parameters_num == 3)
 	{
-		printf("%s\n", parameters[1]);
 		if (strcmp(parameters[1], ".")) {
 			printf("ERROR!\n");
 			return;
@@ -509,9 +507,8 @@ void echo(char* cmd)
 		*str = NULL;
 		str = parameters[0];
 		str++;
-
 		edit_file(parameters[2], str);
-	}
+	} 
 }
 
 
