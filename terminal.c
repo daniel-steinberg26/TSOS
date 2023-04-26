@@ -500,12 +500,11 @@ void mv(char* cmd)
 		printf("ERROR! *two arguments expected*\n");
 		return;
 	}
-	src_path = parameters[0];
+	src_path = generate_path(parameters[0]);
 	if (!strcmp(parameters[1], "/"))
-		dst_path = "";
+		move_file(src_path + ROOT_LEN + 1, "");
 	else
-		dst_path = parameters[1];
-	move_file(src_path, dst_path);
+		move_file(src_path + ROOT_LEN + 1, parameters[1]);
 }
 
 // Prints file content
