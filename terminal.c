@@ -513,14 +513,15 @@ void cat(char* cmd)
 {
 	char* path = NULL;
 	char* content = NULL;
-
-	if (count_parameters(cmd) != 1){
+	uint8_t par_num = 0;
+	char** parameters = get_parameters(cmd, &par_num);
+	if (par_num != 1){
 		printf("Error: missing file operand\n");
 		return;
 	}
-	path = get_next_parameter(cmd);
-	content = read_file(path);
-
+	path = generate_path(parameters[0]);
+	content = read_file(path + ROOT_LEN + 1);
+	
 	if (!content) {
 		printf("Can't read file\n");
 		return;
