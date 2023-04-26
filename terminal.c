@@ -522,11 +522,9 @@ void cat(char* cmd)
 	path = generate_path(parameters[0]);
 	content = read_file(path + ROOT_LEN + 1);
 	
-	if (!content) {
-		printf("Can't read file\n");
+	if (!content)
 		return;
-	}
-	printf("\n%s\n", content);
+	printf("%s\n", content);
 }
 
 // Prints string in the terminal and to files

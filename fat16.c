@@ -1050,8 +1050,13 @@ void* read_file(char* path)
 {
 	void* buffer = 0;
 	dir_entry* entry = get_dir_entry(path, NULL);
+	if (!entry) {
+		printf("Error: %s: No such file or directory\n", path);
+		return NULL;
+	}
 	if (!entry->size)
 		return NULL;
+
 	if (entry->size % SECTOR_SIZE)
 		buffer = kcalloc(entry->size / SECTOR_SIZE + 1, SECTOR_SIZE);
 	else
