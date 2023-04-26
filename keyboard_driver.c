@@ -132,6 +132,14 @@ void keyboard_handler() {
 		// in case of a captial letter
 		else if ((_capslock || _shift) && ch >= keyboard[KEY_A] && ch <= keyboard[KEY_Z])
 			ch = ch - SMALL_CAPITAL_DIF;
+		
+		// in case of an apostrophe
+		else if (_shift && code == APOS)
+			ch = '"';
+		
+		// in case of an > sign
+		else if (_shift && code == DOT)
+			ch = '>';
 
 		if (code != RIGHT && code != LEFT && code != DELETE && code != ESC) {
 			
