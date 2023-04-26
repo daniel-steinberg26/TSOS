@@ -531,7 +531,8 @@ void echo(char* cmd)
 {
 	char str_start = ' ';
 	char str_end = ' ';
-	char* str = NULL, save_start = NULL;
+	char* str = NULL;
+	char* path = NULL;
 	uint8_t parameters_num = 0;
 	char** parameters = get_parameters(cmd, &parameters_num);
 	if (parameters_num == 1) {
@@ -566,7 +567,8 @@ void echo(char* cmd)
 		*str = NULL;
 		str = parameters[0];
 		str++;
-		edit_file(parameters[2], str);
+		path = generate_path(parameters[2]);
+		edit_file(path + ROOT_LEN + 1, str);
 	} 
 }
 
