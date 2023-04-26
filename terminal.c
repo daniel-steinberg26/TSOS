@@ -359,6 +359,21 @@ static void edit(char* cmd) {
 	}
 }
 
+static void cp(char* cmd) {
+	uint8_t par_num = 0;
+	char** parameters = get_parameters(cmd, &par_num);
+	if (par_num != TWO_PATHS) {
+		printf("ERROR! *two arguments expected*\n");
+		return;
+	}
+
+	if (!strcmp(parameters[1], "/"))
+		copy_file("", parameters[1]);
+	else
+		copy_file(parameters[0], parameters[1]);
+}
+
+
 // Executes a command
 static void execute_command(char* cmd) {
 	/*uint8_t par_num = 0;
@@ -398,6 +413,9 @@ static void execute_command(char* cmd) {
 	}
 	else if (strcmptil(cmd, EDIT, SPACE)) {
 		edit(cmd);
+	}
+	else if (strcmptil(cmd, CP, SPACE)) {
+		cp(cmd);
 	}
 	else if (!(*cmd)) {}
 	else {
