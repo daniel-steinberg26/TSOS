@@ -373,6 +373,46 @@ static void cp(char* cmd) {
 		copy_file(parameters[0], parameters[1]);
 }
 
+static void write(char* cmd) {
+	uint8_t par_num = 0;
+	char str_start = ' ';
+	char str_end = ' ';
+	char* str = NULL;
+	char* path = NULL;
+	char* new_content = NULL;
+	char* old_content = NULL;
+	char** parameters = get_parameters(cmd, &par_num);
+	
+	if (par_num != TWO_PATHS) {
+		printf("ERROR! *two arguments expected*\n");
+		return;
+	}
+
+	str = parameters[1];
+	str_start = *str;
+	while (*(str + 1) != NULL) { str++; }
+	str_end = *str;
+	if (str_start != '\'' || str_end != '\'') {
+		printf("ERROR! missing text operand\n");
+		return;
+	}
+	*str = NULL;
+	str = parameters[1];
+	str++;
+
+	path = generate_path(parameters[0]) + ROOT_LEN + 1;
+	old_content = (char*)read_file(path);
+
+	if (old_content) {
+		new_content = kcalloc(1, strlen(old_content) + strlen(str));
+		strcat(new_content, old_content);
+	}
+	else
+		new_content = kcalloc(1, strlen(str));
+	strcat(new_content, str);
+
+	edit_file(path, new_content);
+}
 
 // Executes a command
 static void execute_command(char* cmd) {
@@ -416,6 +456,9 @@ static void execute_command(char* cmd) {
 	}
 	else if (strcmptil(cmd, CP, SPACE)) {
 		cp(cmd);
+	}
+	else if (strcmptil(cmd, WRITE, SPACE)) {
+		write(cmd);
 	}
 	else if (!(*cmd)) {}
 	else {
@@ -470,14 +513,14 @@ void cat(char* cmd)
 {
 	char* path = NULL;
 	char* content = NULL;
-	
+
 	if (count_parameters(cmd) != 1){
 		printf("Error: missing file operand\n");
 		return;
 	}
 	path = get_next_parameter(cmd);
 	content = read_file(path);
-	
+
 	if (!content) {
 		printf("Can't read file\n");
 		return;
