@@ -7,7 +7,9 @@ extern void irq_keyboard();
 static bool _shift = false;
 static bool _capslock = false;
 static bool _read = false;
+static bool _edit = false;
 static uint16_t _index = 0;
+static uint16_t _size = 0;
 static char* _string = NULL;
 
 const char keyboard[128] = {
@@ -17,7 +19,7 @@ const char keyboard[128] = {
 	'u', 'i', 'o', 'p', '[', ']', '\n', 0, 'a', 's', 'd', 'f',
 	'g', 'h', 'j', 'k', 'l', ';', '\'', '`', 0, '\\', 'z', 'x',
 	'c', 'v', 'b', 'n', 'm', ',', '.', '/', 0, '*', 0,  ' ', 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '-', 0, 0, 0,
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, '-', ' ', 0, ' ',
 	'+', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 
@@ -68,6 +70,7 @@ void keyboard_handler() {
 	while (!(keyboard_ctrl_read_status() & KEYBOARD_CTRL_STATS_MASK_OUT_BUF)) {}
 
 	int code = keyboard_enc_read_buf();
+	char ch = keyboard[code];
 	
 	// in case of a special key
 	switch (code)
@@ -91,34 +94,68 @@ void keyboard_handler() {
 	}
 
 	// in case of released / special key signal
-	if (code & RELEASED_BIT || !keyboard[code]) {
+	if (code & RELEASED_BIT || !ch) {
 		eoi();
 		return;
 	}
-
-	if (_read) {
+	if (_read || _edit) {
 
 		// in case more memory is needed for the string
-		if (_index > 0 && _index % 0x200 == 0) {
-			_string = krealloc(_string, _index + 0x200);
+		if (_size > 0 && _size % 0x200 == 0) {
+			_string = krealloc(_string, _size + 0x200);
 		}
 
 		if (code == DELETE && _index > 0) {
 			_index--;
-			_string[_index] = 0;
-			remove_char();
+			_size--;
+			if (_index == _size) {
+				_string[_index] = 0;
+				remove_char();
+			}
+			else {
+				memcpy(_string + _index, _string + _index + 1, _size - _index + 1);	// remove char from string
+				cursor_step_back();
+				clean_rest();
+				save_cursor();
+				printf("%s", _string + _index);
+				save_cursor();
+			}
 		}
-		// in case of a captial letter
-		else if (code != ESC && (_capslock || _shift) && keyboard[code] >= keyboard[KEY_A] && keyboard[code] <= keyboard[KEY_Z])
-			_string[_index] = keyboard[code] - SMALL_CAPITAL_DIF;
-
-		else
-			_string[_index] = keyboard[code];
-
-		if (code != DELETE && code != ESC) {
-			printf("%c", _string[_index]);
+		else if (code == RIGHT && _index < _size) {
+			cursor_step_forward();
 			_index++;
 		}
+		else if (code == LEFT && _index > 0) {
+			cursor_step_back();
+			_index--;
+		}
+		// in case of a captial letter
+		else if ((_capslock || _shift) && ch >= keyboard[KEY_A] && ch <= keyboard[KEY_Z])
+			ch = ch - SMALL_CAPITAL_DIF;
+
+		if (code != RIGHT && code != LEFT && code != DELETE && code != ESC) {
+			
+			if (code == ENTER && _edit)
+				push_line();
+
+			if (_index != _size) {
+
+				if (code != ENTER)
+					push_text();
+
+				// add the char to the string			
+				for (uint16_t i = _size; i > _index; i--)
+					_string[i] = _string[i - 1];
+			}
+			_string[_index] = ch;
+
+			printf("%c", ch);
+
+			_index++;
+			_size++;
+		}
+		else if (code == ESC)
+			_string[_size] = ch;
 	}
 	eoi();
 }
@@ -126,12 +163,13 @@ void keyboard_handler() {
 // Reads some chars until recieved an enter ('\n')
 char* read_string() {
 	_index = 0;
+	_size = 0;
 	_string = kcalloc(1, MAX_PATH_LEN);
 	_read = true;
 	
 	while(_index == 0 || _string[_index - 1] != '\n') {}
 	
-	_string[_index - 1] = 0;
+	memcpy(_string + _index - 1, _string + _index, _size - _index + 1);
 	_read = false;
 	return _string;
 }
@@ -139,15 +177,22 @@ char* read_string() {
 // Edits a string, similarly to read_string
 char* edit_string(char* str) {
 
+	_index = strlen(str);
+	_size = _index;
+	_string = str;
+	_edit = true;
+
 	printf("%s", str);
 
-	_index = strlen(str);
-	_string = str;
-	_read = true;
+	while (_string[_size] != keyboard[ESC]) {}
+
+	_string[_size] = 0;
+
+	// move the cursor to the end of the string
+	move_cursor_to_end();
+
+	for (_size -= 1; _string[_size] == '\n'; _size--) { printf("\n"); }
 	
-	while (_string[_index] != keyboard[ESC]) {}
-	
-	_string[_index] = 0;
-	_read = false;
+	_edit= false;
 	return _string;
 }

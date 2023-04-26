@@ -145,6 +145,13 @@ void printf(const char* str, ...)
 // Removes the last character entered
 void remove_char() {
 
+	cursor_step_back();
+	*_cur_pos_addr = EMPTY;
+}
+
+// Moves the cursor to the former unempty cell
+void cursor_step_back() {
+
 	int i = 0;
 
 	// at the first position of the screen do nothing
@@ -168,11 +175,97 @@ void remove_char() {
 
 			else if (i == 0)
 				move_cursor(0, _cursor_y);
-
-			*_cur_pos_addr = EMPTY;						// delete char
 		}
 		else
 			move_cursor(_cursor_x - 1, _cursor_y);
-		*_cur_pos_addr = EMPTY;
 	}
+}
+
+// Moves the cursor to the next unempty cell
+void cursor_step_forward() {
+
+	uint8_t i = 0;
+
+	// at the last position of the screen do nothing
+	if ((uint32_t)_cur_pos_addr == SCREEN_END - 2)
+		return;
+
+	else {
+		// go to the next char in the line
+		for (i = _cursor_x + 1; *_cur_pos_addr == EMPTY && i < MAX_COLS; i++)
+			move_cursor(i, _cursor_y);
+
+		if (i == MAX_COLS)
+			move_cursor(0, _cursor_y + 1);	// move to the start of the next line
+		else
+			move_cursor(i, _cursor_y);
+	}
+}
+
+// Advance the charachters from the cursor one cell
+void push_text() {
+	
+	uint16_t count = 0;
+
+	while (*(_cur_pos_addr + count) != EMPTY && (uint32_t)(_cur_pos_addr + count) != SCREEN_END) { count++; }
+
+	for (; count > 0; count--) {
+		*(_cur_pos_addr + count) = *(_cur_pos_addr + count - 1);
+	}
+}
+
+// Advance the charachters from the cursor one cell
+void push_line() {
+
+	uint16_t* pos = NULL;
+
+	// advance all the line till the current one
+	for (pos = (uint16_t*)SCREEN_END - MAX_COLS; pos > _cur_pos_addr; pos -= MAX_COLS)
+		memcpy(pos + MAX_COLS, pos, MAX_COLS * 2);
+
+	pos += MAX_COLS;
+
+	// clean the next line
+	for (uint8_t i = 0; i < MAX_COLS; i++)
+		*(pos + i) = EMPTY;
+
+	// copy the current line to the next (from the cursor)
+	memcpy(pos, _cur_pos_addr, (size_t)(pos - _cur_pos_addr));
+
+	// clean the advanced text
+	for (uint8_t i = 0; i < (uint8_t)(pos - _cur_pos_addr) / 2; i++)
+		*(_cur_pos_addr + i) = EMPTY;
+}
+
+// Cleans the screen from cursor to end
+void clean_rest() {
+	for (uint16_t* pos = _cur_pos_addr + 1; pos < (uint16_t*)SCREEN_END; pos++) { *pos = EMPTY; }
+}
+
+// Save cursor position
+void save_cursor() {
+
+	static uint8_t x = 0;
+	static uint8_t y = 0;
+	static bool save = true;
+
+	if (save) {
+		x = _cursor_x;
+		y = _cursor_y;
+		save = false;
+	}
+	else {
+		move_cursor(x, y);
+		save = true;
+	}
+}
+
+// Moves the cursor to the row of the end of the printed text
+void move_cursor_to_end() {
+
+	uint8_t y = MAX_ROWS - 1;
+
+	for (uint16_t* pos = (uint16_t*)SCREEN_END - MAX_COLS; *pos == EMPTY; pos -= MAX_COLS) { y--; }
+
+	move_cursor(0, y);
 }

@@ -38,9 +38,11 @@ enum KEYBOARD_KEYS_SCAN_CODE {
 	RSHIFT	 = 0x36,
 	CAPSLOCK = 0x3A,
 	ESC		 = 0x1,
+	RIGHT	 = 0x4D,
+	LEFT	 = 0x4B,
+	ENTER	 = 0x1C,
 	DELETE	 = 0xE
 };
-
 
 // Initializes the keyboard
 void initialize_keyboard();
