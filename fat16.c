@@ -642,6 +642,8 @@ char** get_files(char* dir_path, uint16_t* count)
 	char* file_name = NULL;
 	void* buffer = NULL;
 	uint16_t sector = 0;
+	uint16_t i = 0;
+	uint16_t offset = 0;
 
 	if (!directory)
 		return NULL;
@@ -651,7 +653,7 @@ char** get_files(char* dir_path, uint16_t* count)
 		free(directory);
 		return NULL;
 	}
-	sector = directory->first_cluster;
+	sector = directory->file_name[0] ? directory->first_cluster : ROOT_SECTOR_OFFSET;
 
 	*count = directory->file_name[0] ? directory->size / DIR_ENTRY_SIZE : _root_entries;	// get files' num
 
@@ -669,7 +671,7 @@ char** get_files(char* dir_path, uint16_t* count)
 		else
 			buffer += SECTOR_SIZE;
 
-		for (uint16_t i = 0, offset = 0; offset < SECTOR_SIZE / DIR_ENTRY_SIZE; offset++) {
+		for (i = 0, offset = 0; offset < SECTOR_SIZE / DIR_ENTRY_SIZE; offset++) {
 
 			// if the dir_entry exists
 			if ((((dir_entry*)buffer) + offset)->file_name[0]) {
@@ -678,15 +680,13 @@ char** get_files(char* dir_path, uint16_t* count)
 				file_name = generate_full_name(((dir_entry*)buffer) + offset);
 				files[i] = file_name;
 				i++;
-				if (*count == i) {
-					sort_files(files, *count);
-					return files;
-				}
+				if (*count == i)
+					break;
 			}
 		}
 		sector = ((uint16_t*)_fat)[sector];
 
-	} while (sector != EOF);
+	} while (sector != EOF && i < *count);
 
 	if (directory->file_name[0])
 		free(buffer);
