@@ -29,12 +29,4 @@
 // Initializes the CMD
 void initialize_terminal();
 
-// Moves file path
-void mv(char* cmd);
-
-// Prints file content
-void cat(char* cmd);
-
-// Prints string in the terminal and to files
-void echo(char* cmd);
 #endif
