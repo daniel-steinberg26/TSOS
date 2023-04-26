@@ -29,7 +29,6 @@ static uint8_t count_parameters(char* cmd) {
 static char** get_parameters(char* cmd, uint8_t* par_num) {
 
 	*par_num = count_parameters(cmd);
-	printf("pa: %d\n",  *par_num);
 	if (!*par_num)
 		return NULL;
 
@@ -434,8 +433,6 @@ void mv(char* cmd)
 	char** parameters = NULL;
 	uint8_t* par_num = kmalloc(sizeof(uint8_t));
 	parameters = get_parameters(cmd, par_num);
-	printf("here: %s\n", cmd);
-	//for (;;) {}
 	if (*par_num != TWO_PATHS) {
 		printf("ERROR! *two arguments expected*\n");
 		return;
@@ -474,37 +471,46 @@ void cat(char* cmd)
 // Prints string in the terminal and to files
 void echo(char* cmd)
 {
-	char* str_start = NULL;
-	char* str_end = NULL;
-	uint8_t parameters_num = count_parameters(cmd);
-	printf("pram num: %d\n", parameters_num);
-	char** parameters = get_parameters(cmd, parameters_num);
-	printf("ddd\n");
+	char str_start = ' ';
+	char str_end = ' ';
+	char* str = NULL, save_start = NULL;
+	uint8_t parameters_num = 0;
+	char** parameters = get_parameters(cmd, &parameters_num);
 	if (parameters_num == 1) {
-		printf("ddd\n");
-		str_start = parameters[0];
-		str_end = str_start;
-		while (*(str_end + 1) != NULL) { str_end++; }
-		if (*str_start != "\"" || *str_end != "\"") {
+		str_start = parameters[0][0];
+		str = parameters[0];
+		while (*(str + 1) != NULL) { str++; }
+		str_end = *str;
+		if (str_start != '\'' || str_end != '\'') {
 			printf("ERROR! missing text operand\n");
 			return;
 		}
-		*str_end = NULL;
-		printf("\n%s\n", (str_start + 1));
+		*str = NULL;
+		str = parameters[0];
+		str++;
+		printf("%s\n", str);
 	}
 	else if (parameters_num == 3)
 	{
-		if (parameters[1] != ">") {
+		printf("%s\n", parameters[1]);
+		if (strcmp(parameters[1], ".")) {
 			printf("ERROR!\n");
-				return;
+			return;
 		}
-		str_end = *parameters[2];
-		while (*(str_end + 1) != NULL) { str_end++; }
-		if (*parameters[2] != "\"" && *str_end != "\"") {
+
+		str_start = parameters[0][0];
+		str = parameters[0];
+		while (*(str + 1) != NULL) { str++; }
+		str_end = *str;
+		if (str_start != '\'' || str_end != '\'') {
 			printf("ERROR! missing text operand\n");
 			return;
 		}
-		edit_file(parameters[2], parameters[0]);
+		*str = NULL;
+		str = parameters[0];
+		str++;
+
+		edit_file(parameters[2], str);
 	}
 }
 
