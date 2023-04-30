@@ -390,13 +390,13 @@ static void write(char* cmd) {
 
 	str = parameters[1];
 	str_start = *str;
-	while (*(str + 1) != NULL) { str++; }
+	while (*(str + 1)) { str++; }
 	str_end = *str;
 	if (str_start != '\"' || str_end != '\"') {
 		printf("ERROR! missing text operand\n");
 		return;
 	}
-	*str = NULL;
+	*str = 0;
 	str = parameters[1];
 	str++;
 
@@ -418,7 +418,7 @@ static void write(char* cmd) {
 static void mv(char* cmd)
 {
 	char* src_path = NULL;
-	char* dst_path = NULL;
+	//char* dst_path = NULL;
 	char** parameters = NULL;
 	uint8_t* par_num = kmalloc(sizeof(uint8_t));
 	parameters = get_parameters(cmd, par_num);
@@ -464,13 +464,13 @@ static void echo(char* cmd)
 	if (parameters_num == 1) {
 		str_start = parameters[0][0];
 		str = parameters[0];
-		while (*(str + 1) != NULL) { str++; }
+		while (*(str + 1)) { str++; }
 		str_end = *str;
 		if (str_start != '\"' || str_end != '\"') {
 			printf("ERROR! missing text operand\n");
 			return;
 		}
-		*str = NULL;
+		*str = 0;
 		str = parameters[0];
 		str++;
 		printf("%s\n", str);
@@ -484,13 +484,13 @@ static void echo(char* cmd)
 
 		str_start = parameters[0][0];
 		str = parameters[0];
-		while (*(str + 1) != NULL) { str++; }
+		while (*(str + 1)) { str++; }
 		str_end = *str;
 		if (str_start != '\"' || str_end != '\"') {
 			printf("ERROR! missing text operand\n");
 			return;
 		}
-		*str = NULL;
+		*str = 0;
 		str = parameters[0];
 		str++;
 		path = generate_path(parameters[2]);
