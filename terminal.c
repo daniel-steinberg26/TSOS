@@ -8,7 +8,7 @@ static uint8_t _index = 0;
 // Gets the address of the next parameter in the command
 static char* get_next_parameter(char* cmd) {
 	bool text = false;
-	while (*cmd && (*cmd != SPACE || text)) { if (*cmd == '\'') { text = !text; } cmd++; }
+	while (*cmd && (*cmd != SPACE || text)) { if (*cmd == '\"') { text = !text; } cmd++; }
 
 	while (*cmd == SPACE) { cmd++; }
 
@@ -42,7 +42,7 @@ static char** get_parameters(char* cmd, uint8_t* par_num) {
 
 		pars[i] = cmd;
 		
-		while (*cmd && (*cmd != SPACE || text)) { if (*cmd == '\'') {text = !text; } cmd++; }
+		while (*cmd && (*cmd != SPACE || text)) { if (*cmd == '\"') {text = !text; } cmd++; }
 
 		while (*cmd == SPACE) { *cmd = 0; cmd++; }		// replace ' ' seperators with nulls
 	}
@@ -392,7 +392,7 @@ static void write(char* cmd) {
 	str_start = *str;
 	while (*(str + 1) != NULL) { str++; }
 	str_end = *str;
-	if (str_start != '\'' || str_end != '\'') {
+	if (str_start != '\"' || str_end != '\"') {
 		printf("ERROR! missing text operand\n");
 		return;
 	}
@@ -466,7 +466,7 @@ static void echo(char* cmd)
 		str = parameters[0];
 		while (*(str + 1) != NULL) { str++; }
 		str_end = *str;
-		if (str_start != '\'' || str_end != '\'') {
+		if (str_start != '\"' || str_end != '\"') {
 			printf("ERROR! missing text operand\n");
 			return;
 		}
@@ -477,7 +477,7 @@ static void echo(char* cmd)
 	}
 	else if (parameters_num == 3)
 	{
-		if (strcmp(parameters[1], ".")) {
+		if (strcmp(parameters[1], ">")) {
 			printf("ERROR!\n");
 			return;
 		}
@@ -486,7 +486,7 @@ static void echo(char* cmd)
 		str = parameters[0];
 		while (*(str + 1) != NULL) { str++; }
 		str_end = *str;
-		if (str_start != '\'' || str_end != '\'') {
+		if (str_start != '\"' || str_end != '\"') {
 			printf("ERROR! missing text operand\n");
 			return;
 		}
@@ -558,7 +558,7 @@ void initialize_terminal() {
 	_cur_path = kcalloc(1, MAX_PATH_LEN);
 	strcat(_cur_path, ROOT);
 	_index = ROOT_LEN;
-	
+
 	initialize_screen(vmmngr_map_page(NULL, SCREEN_BLOCKS, 0));
 	clean_screen();
 
