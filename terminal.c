@@ -559,6 +559,9 @@ void initialize_terminal() {
 	strcat(_cur_path, ROOT);
 	_index = ROOT_LEN;
 	
+	initialize_screen(vmmngr_map_page(NULL, SCREEN_BLOCKS, 0));
+	clean_screen();
+
 	while (true) {
 
 		printf("%s>", _cur_path);
