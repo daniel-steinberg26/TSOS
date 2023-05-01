@@ -91,6 +91,14 @@ void keyboard_handler() {
 		case CAPSLOCK:
 			_capslock = !_capslock;
 			break;
+
+		case UP:
+			scroll_up();
+			break;
+		
+		case DOWN:
+			scroll_down();
+			break;
 	}
 
 	// in case of released / special key signal
@@ -199,8 +207,9 @@ char* edit_string(char* str) {
 	// move the cursor to the end of the string
 	move_cursor_to_end();
 
-	for (_size -= 1; _string[_size] == '\n'; _size--) { printf("\n"); }
-	
+	if (_size > 0)
+		for (_size -= 1; _string[_size] == '\n'; _size--) { printf("\n"); }
+
 	_edit= false;
 	return _string;
 }

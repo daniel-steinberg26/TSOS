@@ -43,6 +43,8 @@ enum KEYBOARD_KEYS_SCAN_CODE {
 	ENTER	 = 0x1C,
 	DOT		 = 0x34,
 	APOS	 = 0x28,
+	UP		 = 0x48,
+	DOWN	 = 0x50,
 	DELETE	 = 0xE
 };
 
