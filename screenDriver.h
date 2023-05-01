@@ -16,6 +16,13 @@
 
 #define FLOAT_DIGITS 1000000
 
+#define SCREEN_BLOCKS 6
+
+#define PAGE 0x1000
+
+
+// Initializes the screen
+void initialize_screen(void* buf);
 
 // cleans the screen
 void clean_screen();

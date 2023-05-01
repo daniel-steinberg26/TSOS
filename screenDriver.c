@@ -10,6 +10,14 @@ static uint16_t* _buf_max = NULL;					// the highest address written to
 static uint16_t* _hidden_cur_pos = NULL;			// the buffer address of the cursor when it's hidden
 static bool _jump_back = false;						// states if the cursor is hidden
 
+// Initializes the screen
+void initialize_screen(void* buf) {
+
+	_screen_buffer = buf;
+	_cur_buf_pos_addr = _screen_buffer;
+	_screen_buffer_beginning = _screen_buffer;
+}
+
 // Cleans the screen
 void clean_screen() {
 
