@@ -3,6 +3,12 @@
 static uint8_t _cursor_x = 0;
 static uint8_t _cursor_y = 0;
 static uint16_t* _cur_pos_addr = (uint16_t*)SCREEN;
+static uint16_t* _screen_buffer = NULL;				// the beginning of the whole screen's buffer
+static uint16_t* _screen_buffer_beginning = NULL;	// the beginning of the current screen in the buffer
+static uint16_t* _cur_buf_pos_addr = NULL;			// the current position of the cursor in the buffer
+static uint16_t* _buf_max = NULL;					// the highest address written to
+static uint16_t* _hidden_cur_pos = NULL;			// the buffer address of the cursor when it's hidden
+static bool _jump_back = false;						// states if the cursor is hidden
 
 // Cleans the screen
 void clean_screen() {
@@ -204,7 +210,7 @@ void cursor_step_forward() {
 
 // Advance the charachters from the cursor one cell
 void push_text() {
-	
+
 	uint16_t count = 0;
 
 	while (*(_cur_pos_addr + count) != EMPTY && (uint32_t)(_cur_pos_addr + count) != SCREEN_END) { count++; }
