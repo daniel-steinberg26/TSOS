@@ -151,9 +151,6 @@ void keyboard_handler() {
 
 		if (code != RIGHT && code != LEFT && code != DELETE && code != ESC) {
 			
-			if (code == ENTER && _edit)
-				push_line();
-
 			if (_index != _size) {
 
 				if (code != ENTER)
@@ -163,7 +160,15 @@ void keyboard_handler() {
 				for (uint16_t i = _size; i > _index; i--)
 					_string[i] = _string[i - 1];
 			}
+
 			_string[_index] = ch;
+
+			if (code == ENTER && _edit && _index != _size) {
+				clean_rest();
+				save_cursor();
+				printf("%s", _string + _index);
+				save_cursor();
+			}
 
 			printf("%c", ch);
 
