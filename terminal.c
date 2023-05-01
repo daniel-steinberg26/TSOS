@@ -498,6 +498,26 @@ static void echo(char* cmd)
 	}
 }
 
+static void time(char* cmd) {
+
+	// if there is a parameter
+	if (*get_next_parameter(cmd))
+		printf("Error: 'time' command has no parameters\n");
+
+	else
+		printf("%s\n", ttoa(read_rtc()));
+}
+
+static void date(char* cmd) {
+
+	// if there is a parameter
+	if (*get_next_parameter(cmd))
+		printf("Error: 'date' command has no parameters\n");
+
+	else
+		printf("%s\n", dtoa(read_rtc()));
+}
+
 // Executes a command
 static void execute_command(char* cmd) {
 	if (strcmptil(cmd, CD, SPACE)) {
@@ -538,6 +558,12 @@ static void execute_command(char* cmd) {
 	}
 	else if (strcmptil(cmd, WRITE, SPACE)) {
 		write(cmd);
+	}
+	else if (strcmptil(cmd, TIME, SPACE)) {
+		time(cmd);
+	}
+	else if (strcmptil(cmd, DATE, SPACE)) {
+		date(cmd);
 	}
 	else if (!(*cmd)) {}
 	else {

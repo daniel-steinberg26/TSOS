@@ -20,6 +20,8 @@
 #define WRITE "write"
 #define EDIT  "edit"
 #define CLEAR "clear"
+#define TIME "time"
+#define DATE "date"
 
 #define ROOT "root"
 #define ROOT_LEN 4
