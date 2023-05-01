@@ -63,4 +63,16 @@ void save_cursor();
 // Moves the cursor to the row of the end of the printed text
 void move_cursor_to_end();
 
+// Enables the use in the cursor (turn it on)
+void enable_cursor();
+
+// Disables the use in the cursor (turn it off)
+void disable_cursor();
+
+// Scrolling the screen down and returns if it did
+bool scroll_down();
+
+// Scrolling the screen up and returns if it did
+bool scroll_up();
+
 #endif

@@ -348,3 +348,76 @@ void move_cursor_to_end() {
 
 	move_cursor(0, y);
 }
+
+// Enables the use in the cursor (turn it on)
+void enable_cursor() {
+
+	if (_jump_back && _screen_buffer_beginning <= _hidden_cur_pos && _hidden_cur_pos < _screen_buffer_beginning + MAX_COLS * MAX_ROWS) {
+
+		outportb(0x3D4, 0x0A);
+		outportb(0x3D5, (inportb(0x3D5) & 0xC0) | 14);
+
+		outportb(0x3D4, 0x0B);
+		outportb(0x3D5, (inportb(0x3D5) & 0xE0) | 15);
+
+		_jump_back = false;
+	}
+}
+
+// Disables the use in the cursor (turn it off)
+void disable_cursor() {
+
+	outportb(0x3D4, 0x0A);
+	outportb(0x3D5, 0x20);
+
+	_jump_back = true;
+	_hidden_cur_pos = _cur_buf_pos_addr;
+}
+
+// Scrolling the screen down and returns if it did
+bool scroll_down() {
+
+	// in case max scroll achieved
+	if (_buf_max < _screen_buffer_beginning + MAX_COLS * MAX_ROWS)
+		return false;
+
+	if (!_jump_back)
+		move_cursor(_cursor_x, _cursor_y - 1);
+
+	_screen_buffer_beginning += MAX_COLS;
+
+	// in case the cursor is at the top it shouldn't be seen after
+	if (_cursor_y == 0 && !_jump_back)
+		disable_cursor();
+
+	// in case the cursor is at the bottom it should be seen after
+	enable_cursor();
+
+	memcpy((void*)SCREEN, _screen_buffer_beginning, SCREEN_END - SCREEN);
+
+	return true;
+}
+
+// Scrolling the screen up and returns if it did
+bool scroll_up() {
+
+	// in case max scroll achieved
+	if (_screen_buffer == _screen_buffer_beginning)
+		return false;
+
+	if (!_jump_back)
+		move_cursor(_cursor_x, _cursor_y + 1);
+
+	_screen_buffer_beginning -= MAX_COLS;
+
+	// in case the cursor is at the bottom it should be seen after
+	enable_cursor();
+
+	// in case the cursor is at the top it shouldn't be seen after
+	if (_cursor_y == MAX_ROWS - 1 && !_jump_back)
+		disable_cursor();
+
+	memcpy((void*)SCREEN, _screen_buffer_beginning, SCREEN_END - SCREEN);
+	
+	return true;
+}
