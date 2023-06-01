@@ -8,8 +8,8 @@ debug: clean makeImg
 		qemu-system-x86_64 -hda tsos.img -monitor stdio
 		
 clean:
-		rm $(shell find -type f -name '*.bin')
-		rm $(shell find -type f -name '*.o')
+		rm -f $(shell find -type f -name '*.bin')
+		rm -f $(shell find -type f -name '*.o')
 
 makeImg: boot0.bin boot1.bin kernel.bin
 		dd if=/dev/zero of=tsos.img bs=1024 count=1440
